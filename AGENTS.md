@@ -292,11 +292,11 @@ json.dump(d, open(f,'w'), indent=2)
 - **Per-user keypairs**: generated on first post, stored as `nostr_privkey` / `nostr_pubkey` in profile `.txt` file
 - **External relay broadcasting**: new posts sent to `relay.damus.io`, `relay.primal.net`, `nos.lol` (SSL WebSocket) in addition to local relay
 - **Kind 0 metadata**: published on a user's first-ever post; sets `name` + `nip05` so username shows in Nostr clients instead of hex pubkey. Controlled by `nostr_metadata_hash` in the profile file.
-- **NIP-65 relay list (kind 10002)**: `site/api/nostr-nip65.php`. Published from the user's key on the next post and on profile save, when `nostr_relay_list_hash` changes. Advertises `relay.directsponsor.net` as write, the three public relays as both, and `purplepag.es` as read. Backfill on RN1: `php /var/www/directsponsor.net/html/api/publish-relay-lists.php`
+- **NIP-65 relay list (kind 10002)**: `site/api/nostr-nip65.php`. Published from the user's key on the next post and on profile save, when `nostr_relay_list_hash` changes. Advertises `relay.directsponsor.net` as write, the three public relays as both, and `purplepag.es` as read. Deployed 2026-11-13; existing keys backfilled the same day. Re-run on RN1 when the list changes: `php /var/www/directsponsor.net/html/api/publish-relay-lists.php`
 - **NIP-05**: `/.well-known/nostr.json` served by `site/.well-known/nostr.php` (Apache rewrite in SSL vhost); lists all users with a `nostr_pubkey` in their profile
 - **Apache vhost**: `/etc/apache2/sites-available/relay.directsponsor.net.conf` — HTTP/2 disabled for WS compatibility
 - **SSL**: Let's Encrypt via acme.sh, covers `directsponsor.net`, `www.directsponsor.net`, `relay.directsponsor.net`
-- **Full plan**: `nostr-integration.md`
+- **Full plan**: `nostr-relay/nostr-integration.md`
 - **LNURL-pay / NIP-57 zap integration plan**: `lnurl-zap-integration.md` (not yet built)
 
 Useful commands:
@@ -445,7 +445,7 @@ A group that violates these characteristics loses access to the DS network/brand
 - `delete-user.sh`: add clickforcharity.net cleanup step
 - **Sponsorship group system** — see Sponsorship Groups section above
 - **Recipient group tools** — common fund accounting, coordinator log, decision docs (see Recipient Groups section above)
-- **Nostr deeper integration** — cross-node identity, flagging, fraud prevention (see `nostr-integration.md`)
+- **Nostr deeper integration** — cross-node identity, flagging, fraud prevention (see `nostr-relay/nostr-integration.md`)
 - **LNURL-pay / NIP-57 zap support** — routes Nostr zaps through Coinos, full DS accounting preserved (see `lnurl-zap-integration.md`)
 - **GitHub push checks → Telegram** — per-push CI on org repos (free Actions); plan in `satoshihost/monitors` → `github-push-checks.md`
 

@@ -1,7 +1,7 @@
 # LNURL-Pay / Nostr Zap Integration Plan
 
 **Status**: Planned — not yet built  
-**Depends on**: Existing Coinos integration, strfry relay, `nostr-integration.md`
+**Depends on**: Existing Coinos integration, strfry relay, `nostr-relay/nostr-integration.md`
 
 ---
 
@@ -208,4 +208,4 @@ No new dependencies. No new services. No schema changes.
 - Lightning Address spec: https://lightningaddress.com/
 - Existing Coinos invoice creation: `site/api/project-donations-api.php`
 - Existing webhook: `site/api/webhook.php`
-- Nostr infrastructure overview: `nostr-integration.md`
+- Nostr infrastructure overview: `nostr-relay/nostr-integration.md`

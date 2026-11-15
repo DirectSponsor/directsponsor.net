@@ -43,7 +43,7 @@ ssh RN1 "journalctl -u strfry -f"
   - `wss://relay.directsponsor.net` — `write` (notes live here; outside clients must not deliver mentions here)
   - `wss://relay.damus.io`, `wss://relay.primal.net`, `wss://nos.lol` — both (taken from `nostr-relays.php`)
   - `wss://purplepag.es` — `read`
-  The event is sent to the local relay, the three public relays, and `purplepag.es`. Kind 1 notes are not sent to purplepag.es. After deploy, backfill existing keys on RN1 with `php /var/www/directsponsor.net/html/api/publish-relay-lists.php` (CLI only).
+  The event is sent to the local relay, the three public relays, and `purplepag.es`. Kind 1 notes are not sent to purplepag.es. Backfill ran on 2026-11-13 for the four profiles that already had a key (andy, andytest2, evans, kelvin). Run `php /var/www/directsponsor.net/html/api/publish-relay-lists.php` on RN1 again when the relay list changes and you do not want to wait for each person's next post. A changed list also republishes on that person's next post or profile save.
 - [ ] **Video embeds in posts** — support YouTube and Odysee URLs pasted into post body; auto-convert to `<iframe>` embeds on display. Both support standard embed URLs. Keep it opt-in (only embed if URL is on its own line) so plain text links still work.
 - [ ] Tighten write policy to allowlist DS-issued pubkeys only
 - [ ] **User-facing Nostr docs** — explain that replies from Nostr users are visible on the site, but replying *back* to a Nostr user requires a Nostr client (Iris, Damus, Amethyst etc.) using the user's own key. DS users who want to engage in those threads will need their npub exported. Keep it simple — most users won't care, but power users will want to know.

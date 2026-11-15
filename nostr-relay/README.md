@@ -19,7 +19,7 @@ especially the "Scope decision" section — no public writes, ever; see below).
 | Apache proxy       | Working     | `/etc/apache2/sites-available/relay.directsponsor.net.conf`                                                                  |
 | Write policy       | Open (temp) | `/opt/strfry/write-policy.py` — accepts all events for now; being tightened to DS-issued pubkeys only                        |
 | External broadcast | Live        | every post + profile metadata also pushed to `relay.damus.io`, `relay.primal.net`, `nos.lol` — see `nostr-integration.md` |
-| NIP-65 relay list  | In code     | kind 10002 per user key, so other clients know where that user's notes are. Goes out on the next post or profile save, after deploy. See `nostr-integration.md` |
+| NIP-65 relay list  | Live        | kind 10002 per user key. Deployed 2026-11-13; andy, andytest2, evans, and kelvin were backfilled the same day. A later list change goes out on the next post or profile save, or by re-running the backfill. See `nostr-integration.md` |
 
 Key paths on RN1:
 - Binary: `/opt/strfry/strfry`
