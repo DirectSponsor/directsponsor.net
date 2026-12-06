@@ -40,7 +40,11 @@ Auth IDs 1 and 2 belong to `andytest1` and `andytest2`, not those suffixes.
 shape with a nonnumeric ID. All eight have zero donations, member-only roles,
 default settings/stats, and no nonempty profile fields or wallet/Nostr keys.
 They look like request-generated artifacts; the exact requests are unverified.
-No files were moved or deleted in this audit.
+After verifying their contents again on 2026-12-06, all eight were moved
+byte-for-byte to `userdata/archive/profiles/` (root:root, mode 600). No files
+were deleted. The archived directory now holds nine files including the earlier
+`1-clickforcharity.txt`; 15 profiles remain active and reconciliation still
+passes with zero discrepancies.
 
 `2-andytest2.txt` is different: auth ID 2 really is `andytest2`. Its stored
 combined ID is a legacy format accepted by the site; it has admin role,

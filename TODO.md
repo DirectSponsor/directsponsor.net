@@ -1,14 +1,9 @@
 
-## Profile identity repair — remaining audit
+## Profile identity repair — remaining publication
 
 - [ ] Publish the 2026-12-06 bug-fix entry in `site/changelog.html` on the next
   approved site deploy. It was added locally after the live fix; avoid another
   `deploy.sh` run solely for this static entry (`rsync --delete`).
-- [ ] Decide whether to archive the eight default-only malformed profile files
-  identified in `PROGRESS.md` (read-only audit 2026-12-06). They hold no
-  donations or keys, but move them only with explicit approval; do not delete.
-  Keep `2-andytest2.txt`: it is a real, populated account despite its legacy
-  combined ID. The earlier `clickforcharity` file is already archived.
 
 ## Payment recovery — before real user traffic
 
