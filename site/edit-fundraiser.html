@@ -358,8 +358,11 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Check recipient role
-    fetch('/api/simple-profile.php?action=profile&user_id='
-          + encodeURIComponent(_userId) + '&username=' + encodeURIComponent(_username))
+    fetch('/api/simple-profile.php?action=profile', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({jwt: _jwt})
+    })
         .then(function(r) { return r.json(); })
         .then(function(data) {
             var profile = data.profile || {};

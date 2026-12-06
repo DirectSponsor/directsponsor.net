@@ -447,7 +447,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return;
     }
 
-    loadProfile(_userId, _username);
+    loadProfile();
 });
 
 function renderPublicDonations(donations) {
@@ -543,10 +543,13 @@ function loadPublicProjects(username) {
         .catch(function() {});
 }
 
-function loadProfile(userId, username) {
-    var url = '/api/simple-profile.php?action=profile&user_id=' + encodeURIComponent(userId);
-    if (username) url += '&username=' + encodeURIComponent(username);
-    fetch(url)
+function loadProfile() {
+    var jwt = sessionStorage.getItem('jwt') || localStorage.getItem('jwt');
+    fetch('/api/simple-profile.php?action=profile', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({jwt: jwt})
+    })
         .then(function(r) { return r.json(); })
         .then(function(data) {
             document.getElementById('profile-loading').style.display = 'none';
@@ -620,8 +623,10 @@ function populateForm(p) {
 function loadMyDonations() {
     var jwt = sessionStorage.getItem('jwt') || localStorage.getItem('jwt');
     if (!jwt) return;
-    fetch('/api/simple-profile.php?action=my_donations&user_id=' + encodeURIComponent(_userId) + '&username=' + encodeURIComponent(_username), {
-        headers: { 'Authorization': 'Bearer ' + jwt }
+    fetch('/api/simple-profile.php?action=my_donations', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({jwt: jwt})
     })
     .then(function(r) { return r.json(); })
     .then(function(data) {

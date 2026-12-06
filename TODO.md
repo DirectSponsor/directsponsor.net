@@ -1,4 +1,61 @@
 
+## Profile identity repair — remaining audit
+
+- [ ] Publish the 2026-12-06 bug-fix entry in `site/changelog.html` on the next
+  approved site deploy. It was added locally after the live fix; avoid another
+  `deploy.sh` run solely for this static entry (`rsync --delete`).
+- [ ] Audit the other local profiles on RN1: seven more `1-`/`2-` files with
+  blank usernames and one nonstandard filename. `2-andytest2.txt` uses a
+  legacy combined ID but has a real username and 30 recorded donations;
+  do not treat it as disposable. Do not delete or merge by filename alone.
+  The `clickforcharity` entry was repaired on 2026-12-06 (see `PROGRESS.md`);
+  its malformed source remains on disk pending a separate cleanup decision.
+
+## Payment recovery — before real user traffic
+
+- [ ] Verify Coinos read-only payment-history reconciliation after restoring
+  RN1 userdata. Check whether the read-only token can list retained invoices
+  (`GET /invoices`) and match their hashes/status to Coinos `GET /payments`.
+  A paid invoice created by this site is a stronger recovery candidate than
+  an arbitrary payment to the same wallet. However, the current project
+  invoice memo contains only the project title and optional message, and the
+  local donation ID is generated *after* Coinos creates the invoice. Prove
+  that invoice details identify the site and project; another invoice in the
+  recipient's wallet is not necessarily ours. Consider a non-sensitive,
+  site-specific reference created before invoice creation if Coinos retains it.
+  The form's editable `donor_name` could also be retained on the invoice for
+  **public display attribution** if the donor opts in; it is currently only
+  in local pending data, not the Coinos memo. Verify Coinos retains that field
+  and make the visibility clear to the donor. An anonymous choice should omit
+  it, not infer a name from the wallet, amount or timestamp.
+  Do not put a raw DirectSponsor user ID or personal details in a shareable
+  Lightning invoice memo. `project-donations-api.php` now validates the JWT
+  server-side to derive donor ID/username; older pending invoices have no
+  verified attribution flag and will be treated as guests if paid later.
+  An anonymous donation has no verified DS donor. Even a verified invoice creator may not
+  be the person whose wallet pays the invoice; use an independently backed-up
+  invoice-to-donor mapping for recovery and treat the payer as unknown unless
+  Coinos proves otherwise.
+  The local `project-donations-pending/pending.json` maps payment hashes to donor,
+  fundraiser and recipient; `webhook.php` needs that match before updating
+  `transaction-ledger.json` and fundraiser totals. Test whether each recipient
+  wallet's history and retained invoice details suffice when the pending
+  record is lost. Add stable external references and idempotent/manual
+  reconciliation for unmatched payments before claiming automatic recovery;
+  do not credit a donation from amount or timestamp alone. RN1 backups are
+  currently every six hours, independently of es3. (Added 2026-12-01)
+- [ ] Make the donation name field genuinely optional for logged-in donors.
+  `site/fundraiser.html` autofills the name, and if it is cleared,
+  `requestInvoice()` falls back to the login username; the pending-record
+  builder also falls back to `donor_username`. Decide whether anonymous means
+  only anonymous on the public page or also absent from the donor's profile,
+  then implement and test the intended behavior before adding names to
+  invoices. (Found 2026-12-01)
+- [ ] Stop logging full wallet config and API-key fragments from
+  `site/api/project-donations-api.php` and assess existing log exposure.
+  The local code logs these during invoice creation; do not repeat keys in
+  documentation or chat. (Found 2026-12-01)
+
 
 Worthwhile soon:
 
@@ -17,3 +74,5 @@ lightningminer
 =27232
 + 18%
 32133
+
+*Last updated: 2026-12-06*

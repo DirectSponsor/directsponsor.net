@@ -1,5 +1,30 @@
 # DirectSponsor — Progress Notes
-_Last updated: 2026-10-04_
+_Last updated: 2026-12-06_
+
+## Profile identity repair — deployed 2026-12-06
+
+RN1 has `1-clickforcharity.txt` (blank username, stored ID `1-clickforcharity`) as well as the
+real `263-clickforcharity.txt`. The former was created 2026-11-16, apparently by the unauthenticated
+own-profile GET lazy-create path; the exact request is no longer in access logs. On 2026-12-03
+the webhook's username-only glob appended a 30,000-sat donation to the malformed file. The
+ledger and fundraiser HTML already had it; only the donor's profile-history copy was misplaced.
+The weekly reconciliation's 10 older false positives arise from selecting this file first.
+
+Live: own-profile reads now require a verified JWT in a POST body, with
+an exact numeric-ID/username filename; invoice creation verifies account attribution, guests
+remain allowed to use any display name, and webhook writes only verified account donations
+to an exact profile. The updated weekly reconciliation script was backed up at
+`/root/scripts/reconcile.py.bak-2026-12-06` and installed on RN1. The one
+December profile-history entry matched a unique ledger transaction (30,000 sats,
+user ID 263, timestamp, project and recipient) and was copied into
+`263-clickforcharity.txt`; the source file was not changed. Root-only backups of
+both profiles are at `/root/.ds-profile-{1,263}-clickforcharity-2026-12-06.bak`
+(mode 600). Reconciliation now passes all checks with zero discrepancies.
+Keep the malformed file until Andy explicitly approves its removal. RN1
+userdata is not in git and is excluded from deploy. `bash deploy.sh` ran
+interactively with the git commit/push prompt declined; its dry run showed
+9 content updates and no deletions. `--auto` would have committed and pushed
+unrelated worktree changes.
 
 ## What's done and live
 
@@ -7,7 +32,7 @@ _Last updated: 2026-10-04_
 - PHP 8.4-fpm on RN1, Apache vhost for `directsponsor.net`
 - **HTTP/2 enabled** (2026-04-03): swapped mpm_prefork → mpm_event + php8.4-fpm; `Protocols h2 http/1.1` in SSL vhost
 - File-based storage under `/var/www/directsponsor.net/userdata/`
-- Build system: `build.sh site` compiles includes, `deploy.sh --auto` rsyncs to RN1
+- Build system: `build.sh site` compiles includes, `deploy.sh` rsyncs to RN1 (`--auto` also commits/pushes the worktree)
 - JWT auth shared with ROFLFaucet (`roflfaucet_session` in localStorage)
 - Profile files named `{userId}-{username}.txt` under `userdata/profiles/`
 - Nav: logo = home link; links are Fundraisers, Posts, About (all pages via `social-layout-start.incl`)
@@ -351,7 +376,8 @@ Design principles (structural, not rules):
 
 ## Known gotchas / bug history
 - **Profile glob was backwards** — profile files are `{id}-{username}.txt`; webhook glob must be `*-{username}.txt` not `{username}-*.txt`
-- **`my_donations` API needs `user_id` param** — `getUserId()` reads GET/POST params, not Authorization header; `loadMyDonations()` in `profile.html` must pass `user_id` and `username` as query params
+- **Historical: `my_donations` needed `user_id` query params.** Superseded in the local
+  2026-12-06 change by POST with a verified JWT in the body; Apache strips Authorization headers.
 - **`recent_donations` block missing from older projects** — stub in `save-project.php` now includes it; existing files must be patched manually: `sed -i 's|</body>|<!-- recent_donations --><!-- end recent_donations -->\n</body>|' <file>`
 - **`donor_name` defaulted to Anonymous** — now falls back to `donor_username` in `storePendingProjectDonation`; even cleaner via explicit name field in modal
 - **lightninglova invoice failing with `user not provided`** — old ROFLFaucet-era project HTML had no comment tags; API key was also stale (6 months old). Fix: archive old file, recreate project stub on server, get fresh Coinos API key from lightninglova

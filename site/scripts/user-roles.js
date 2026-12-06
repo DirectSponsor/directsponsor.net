@@ -58,8 +58,13 @@ class UserRoleSystem {
         
         // Fetch roles from profile API and cache them
         try {
-            const combinedUserId = this.currentUser.combined_user_id || `${this.currentUser.user_id}-${this.currentUser.username}`;
-            const response = await fetch(`api/simple-profile.php?action=profile&user_id=${combinedUserId}`);
+            const jwt = sessionStorage.getItem('jwt') || localStorage.getItem('jwt');
+            if (!jwt) return;
+            const response = await fetch('api/simple-profile.php?action=profile', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({jwt: jwt})
+            });
             
             if (response.ok) {
                 const data = await response.json();

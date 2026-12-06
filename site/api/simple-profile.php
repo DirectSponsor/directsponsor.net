@@ -106,43 +106,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 }
 
 /**
- * Get user ID from request (using new sessionStorage system)
- * @return string|null User ID or null if not provided
- */
-function getUserId() {
-    // Try different auth methods in order of preference
-    if (!empty($_GET['user_id'])) {
-        return $_GET['user_id'];
-    }
-    if (!empty($_POST['user_id'])) {
-        return $_POST['user_id'];
-    }
-    $input = json_decode(file_get_contents('php://input'), true);
-    if (!empty($input['user_id'])) {
-        return $input['user_id'];
-    }
-    return null;
-}
-
-/**
- * Get username from request (optional, used to seed new profile files)
- * @return string Username or empty string if not provided
- */
-function getUsername() {
-    if (!empty($_GET['username'])) {
-        return $_GET['username'];
-    }
-    if (!empty($_POST['username'])) {
-        return $_POST['username'];
-    }
-    $input = json_decode(file_get_contents('php://input'), true);
-    if (!empty($input['username'])) {
-        return $input['username'];
-    }
-    return '';
-}
-
-/**
  * Find profile file by username (searches all profile files)
  * @param string $username Username to search for
  * @return string|null Path to profile file, or null if not found
@@ -303,7 +266,7 @@ function loadProfileData($profileFile, $userId, $username = '') {
         $data = array_merge([
             'user_id' => $userId,
             'level' => 1,
-            'username' => $authProfile['username'] ?? $username,
+            'username' => $username,
             'display_name' => $authProfile['display_name'] ?? $authProfile['username'] ?? '',
             'picture' => $authProfile['picture'] ?? '',
             'email' => '',
@@ -385,27 +348,26 @@ function saveProfileData($profileFile, $data) {
 $action = $_GET['action'] ?? '';
 
 // Handle search action separately (it has its own auth check)
-if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'search') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'search') {
     // SEARCH USERS - Find users by partial username (admin only)
-    $_sc = getCallerFromJwt([]);  // JWT must be in Authorization header for GET
+    $_sc = getCallerFromJwt(json_decode(file_get_contents('php://input'), true) ?: []);
     if (!$_sc) {
         http_response_code(401);
         echo json_encode(['error' => 'Authentication required']);
         exit;
     }
-    $requesterId = preg_replace('/[^a-z0-9_\-]/i', '', $_sc['user_id']);
-    
-    // Determine requester's profile file
-    if (strpos($requesterId, '-') !== false) {
-        $requesterFile = USERDATA_DIR . "/profiles/{$requesterId}.txt";
-    } else {
-        $glob = glob(USERDATA_DIR . "/profiles/{$requesterId}-*.txt");
-        $requesterFile = $glob ? $glob[0] : USERDATA_DIR . "/profiles/{$requesterId}.txt";
+    if (!ctype_digit($_sc['user_id']) || $_sc['username'] === '' ||
+        preg_match('~[\\x00/]~', $_sc['username'])) {
+        http_response_code(401);
+        echo json_encode(['error' => 'Authentication required']);
+        exit;
     }
+    $requesterFile = USERDATA_DIR . "/profiles/{$_sc['user_id']}-{$_sc['username']}.txt";
+    $requesterData = is_file($requesterFile) ? json_decode(file_get_contents($requesterFile), true) : null;
     
-    $requesterData = loadProfileData($requesterFile, $requesterId);
-    
-    if (!in_array('admin', $requesterData['roles'] ?? [])) {
+    if (!in_array((string)($requesterData['user_id'] ?? ''), [$_sc['user_id'], $_sc['user_id'] . '-' . $_sc['username']], true) ||
+        ($requesterData['username'] ?? '') !== $_sc['username'] ||
+        !in_array('admin', $requesterData['roles'] ?? [])) {
         http_response_code(403);
         echo json_encode(['error' => 'Admin access required']);
         exit;
@@ -466,59 +428,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'public_profile') {
     exit;
 }
 
-// For POST actions require a verified JWT — prevents identity forgery
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $_postBody = json_decode(file_get_contents('php://input'), true) ?: [];
-    $_caller   = getCallerFromJwt($_postBody);
-    if (!$_caller) {
-        http_response_code(401);
-        echo json_encode(['error' => 'Authentication required']);
-        exit;
-    }
-    $userId       = preg_replace('/[^a-z0-9_\-]/i', '', $_caller['user_id']);
-    $usernameHint = $_caller['username'];
-} else {
-    // GET actions: user_id from query param is acceptable (read-only own-profile)
-    $userId = preg_replace('/[^a-z0-9_\-]/i', '', getUserId() ?? '');
-    $usernameHint = getUsername();
-    if (!$userId) {
-        http_response_code(401);
-        echo json_encode(['error' => 'Authentication required']);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    echo json_encode(['error' => 'Use POST with a valid login for your profile']);
+    exit;
+}
+
+$_postBody = json_decode(file_get_contents('php://input'), true) ?: [];
+$_caller = getCallerFromJwt($_postBody);
+if (!$_caller || !ctype_digit($_caller['user_id']) ||
+    preg_match('~[\\x00/]~', $_caller['username'])) {
+    http_response_code(401);
+    echo json_encode(['error' => 'Authentication required']);
+    exit;
+}
+$userId = $_caller['user_id'];
+$usernameHint = $_caller['username'];
+$profileFile = USERDATA_DIR . "/profiles/{$userId}-{$usernameHint}.txt";
+if (file_exists($profileFile)) {
+    $existing = json_decode(file_get_contents($profileFile), true);
+    if (!is_array($existing) ||
+        !in_array((string)($existing['user_id'] ?? ''), [$userId, "$userId-$usernameHint"], true) ||
+        ($existing['username'] ?? '') !== $usernameHint) {
+        http_response_code(409);
+        echo json_encode(['error' => 'Profile identity mismatch; contact support']);
         exit;
     }
 }
 
-// Determine profile file path
-// If userId is already combined (contains dash), use directly.
-// If it's a bare numeric ID, try to find the file by globbing {userId}-*.txt first,
-// then fall back to searching file contents, then fall back to bare {userId}.txt.
-if (strpos($userId, '-') !== false) {
-    $profileFile = USERDATA_DIR . "/profiles/{$userId}.txt";
-} else {
-    // Try fast glob: {userId}-*.txt
-    $glob = glob(USERDATA_DIR . "/profiles/{$userId}-*.txt");
-    if ($glob) {
-        $profileFile = $glob[0];
-        $data = json_decode(file_get_contents($profileFile), true);
-        $userId = $data['user_id'] ?? $userId;
-    } else {
-        // Fall back to content search (legacy bare files)
-        $foundFile = findProfileByUsername($usernameHint);
-        if ($foundFile) {
-            $profileFile = $foundFile;
-            $data = json_decode(file_get_contents($foundFile), true);
-            $userId = $data['user_id'] ?? $userId;
-        } else {
-            // Will be created with combined name once username is known
-            $profileFile = $usernameHint
-                ? USERDATA_DIR . "/profiles/{$userId}-{$usernameHint}.txt"
-                : USERDATA_DIR . "/profiles/{$userId}.txt";
-        }
-    }
-}
-
-if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'profile') {
-    // GET PROFILE - Return user profile data (with lazy loading from auth server)
+if ($action === 'profile') {
+    // Own profile, including first-visit creation, needs a verified login.
     $data = loadProfileData($profileFile, $userId, $usernameHint);
     
     echo json_encode([
@@ -526,7 +465,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'profile') {
         'profile' => $data
     ]);
     
-} elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'update_profile') {
+} elseif ($action === 'update_profile') {
     // UPDATE PROFILE - Update multiple profile fields
     $input = json_decode(file_get_contents('php://input'), true);
     
@@ -534,7 +473,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'profile') {
     $data = loadProfileData($profileFile, $userId);
     
     // Update fields (only allow safe fields to be updated) - roles excluded for security
-    $allowedFields = ['username', 'display_name', 'picture', 'email', 'bio', 'location', 'website', 'settings', 'public_profile', 'coinos_username', 'coinos_api_key', 'lightning_address', 'donations_public'];
+    $allowedFields = ['display_name', 'picture', 'email', 'bio', 'location', 'website', 'settings', 'public_profile', 'coinos_username', 'coinos_api_key', 'lightning_address', 'donations_public'];
     foreach ($allowedFields as $field) {
         if (isset($input[$field])) {
             if ($field === 'settings' && is_array($input[$field])) {
@@ -639,14 +578,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'profile') {
     // MANAGE ROLES - Admin only function to add/remove roles
     $input = json_decode(file_get_contents('php://input'), true);
     
-    // Load current admin's profile to check permissions
-    if (strpos((string)$userId, '-') !== false) {
-        $adminProfileFile = USERDATA_DIR . "/profiles/{$userId}.txt";
-    } else {
-        $glob = glob(USERDATA_DIR . "/profiles/{$userId}-*.txt");
-        $adminProfileFile = $glob ? $glob[0] : USERDATA_DIR . "/profiles/{$userId}.txt";
-    }
-    $adminProfile = loadProfileData($adminProfileFile, $userId);
+    // Load current admin's verified profile to check permissions
+    $adminProfile = loadProfileData($profileFile, $userId, $usernameHint);
     
     // Check if current user is admin
     if (!in_array('admin', $adminProfile['roles'] ?? [])) {
@@ -671,6 +604,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'profile') {
     } else {
         $glob = glob(USERDATA_DIR . "/profiles/{$targetUserId}-*.txt");
         $targetProfileFile = $glob ? $glob[0] : USERDATA_DIR . "/profiles/{$targetUserId}.txt";
+    }
+    if (!is_file($targetProfileFile)) {
+        http_response_code(404);
+        echo json_encode(['error' => 'Target profile not found']);
+        exit;
     }
     $targetData = loadProfileData($targetProfileFile, $targetUserId);
     
@@ -703,11 +641,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'profile') {
         echo json_encode(['error' => 'Failed to save role changes']);
     }
     
-} elseif ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'check_roles') {
+} elseif ($action === 'check_roles') {
     // CHECK ROLES - Check if user has specific roles
     $requiredRoles = explode(',', $_GET['roles'] ?? '');
     
-    $data = loadProfileData($profileFile, $userId);
+    $data = loadProfileData($profileFile, $userId, $usernameHint);
     $userRoles = $data['roles'] ?? ['member'];
     
     $hasRoles = [];
@@ -722,7 +660,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'profile') {
         'role_checks' => $hasRoles
     ]);
     
-} elseif ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'my_donations') {
+} elseif ($action === 'my_donations') {
     // MY DONATIONS - Read directly from the user's profile file (written by webhook on confirmation)
     $data = loadProfileData($profileFile, $userId, $usernameHint);
     $donations = $data['donations_made'] ?? [];
@@ -732,6 +670,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'profile') {
 
 } else {
     http_response_code(400);
-    echo json_encode(['error' => 'Invalid request - Use GET ?action=profile|check_roles|search|my_donations or POST ?action=update_profile|update_level|update_stats|manage_roles']);
+    echo json_encode(['error' => 'Invalid request']);
 }
 ?>

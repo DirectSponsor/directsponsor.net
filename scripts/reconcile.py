@@ -64,9 +64,20 @@ def profile_key(entry):
     )
 
 
-def find_profile_file(username):
+def find_profile_file(username, user_id=None):
     matches = glob.glob(os.path.join(PROFILES_DIR, f'*-{username}.txt'))
-    return matches[0] if matches else None
+    valid = []
+    for path in matches:
+        filename = os.path.basename(path)
+        numeric_id = filename.split('-', 1)[0]
+        if not numeric_id.isdigit():
+            continue
+        profile = load_json(path)
+        if (profile and profile.get('username') == username and
+                str(profile.get('user_id')) in (numeric_id, f'{numeric_id}-{username}') and
+                (user_id is None or str(user_id) == numeric_id)):
+            valid.append(path)
+    return valid[0] if len(valid) == 1 else None
 
 
 def parse_html_amount(html, tag):
@@ -151,31 +162,24 @@ missing_from_profile = []
 suspect_entries = []
 
 for username, txns in sorted(by_donor.items()):
-    profile_path = find_profile_file(username)
-
-    if profile_path is None:
-        for t in txns:
+    for t in txns:
+        profile_path = find_profile_file(username, t.get('donor_user_id'))
+        if profile_path is None:
             missing_from_profile.append({
                 'username': username,
                 'entry': t,
-                'reason': 'profile file not found on disk',
+                'reason': 'matching verified profile file not found on disk',
             })
-        continue
-
-    profile_data = load_json(profile_path)
-    if profile_data is None:
-        for t in txns:
+            continue
+        profile_data = load_json(profile_path)
+        if profile_data is None:
             missing_from_profile.append({
                 'username': username,
                 'entry': t,
                 'reason': 'profile file unreadable/invalid JSON',
             })
-        continue
-
-    profile_donations = profile_data.get('donations_made', [])
-    profile_keys = [profile_key(d) for d in profile_donations]
-
-    for t in txns:
+            continue
+        profile_keys = [profile_key(d) for d in profile_data.get('donations_made', [])]
         k = ledger_key(t)
         if k not in profile_keys:
             missing_from_profile.append({

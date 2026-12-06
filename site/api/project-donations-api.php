@@ -19,6 +19,8 @@ header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: POST, GET, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type');
 
+require_once __DIR__ . '/jwt-verify.php';
+
 // Handle preflight requests
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit(0);
@@ -306,17 +308,24 @@ try {
 
                 $safe_project_id      = preg_replace('/[^a-z0-9\-]/', '', strtolower($input['project_id']));
                 $safe_username        = preg_replace('/[^a-z0-9_\-]/', '', strtolower($input['username'] ?? ''));
-                $safe_donor_username  = preg_replace('/[^a-z0-9_\-]/', '', strtolower($input['donor_username'] ?? ''));
-                $safe_donor_user_id   = preg_replace('/[^a-z0-9_\-]/', '', (string)($input['donor_user_id'] ?? ''));
+                $caller = getCallerFromJwt($input);
+                if ((isset($input['jwt']) && !$caller) ||
+                    (!$caller && (!empty($input['donor_username']) || !empty($input['donor_user_id']))) ||
+                    ($caller && (!ctype_digit($caller['user_id']) ||
+                                 preg_match('~[\\x00/]~', $caller['username'])))) {
+                    http_response_code(401);
+                    echo json_encode(['error' => 'Valid login required for donor attribution']);
+                    exit;
+                }
 
                 $result = createProjectInvoice(
                     $safe_project_id,
                     (int)$input['amount'],
                     $input['donor_name'] ?? '',
                     $input['message'] ?? '',
-                    $safe_donor_username ?: null,
+                    $caller['username'] ?? null,
                     $safe_username ?: null,
-                    $safe_donor_user_id ?: null
+                    $caller['user_id'] ?? null
                 );
                 echo json_encode($result);
                 break;
@@ -382,6 +391,7 @@ function storePendingProjectDonation($project_id, $donation_id, $amount, $donor_
         'username' => $username,
         'donor_username' => $donor_username,
         'donor_user_id' => $donor_user_id,
+        'donor_verified' => $donor_username !== null && $donor_user_id !== null,
         'donor_name' => $donor_name ?: ($donor_username ?: 'Anonymous'),
         'donor_message' => $message,
         'amount_sats' => $amount,

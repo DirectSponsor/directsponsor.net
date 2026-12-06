@@ -169,18 +169,22 @@ function wh_fetchAuthProfile($userId) {
  * donating is often a brand new user's first action here, before they've
  * ever loaded their own profile page. Mirrors the lazy-load pattern in
  * simple-profile.php::loadProfileData() so both paths converge on the same
- * file. Returns the profile file path, or null if there's nothing to find
- * and not enough info (no user_id) to create one.
+ * file. Returns the exact verified identity's path, or null if the existing
+ * file conflicts with it; never pick another user's file by username.
  */
 function wh_ensureDonorProfileFile($donorUserId, $donorUsername) {
-    if (!$donorUsername) return null;
-
-    $existing = glob(DS_DATA_DIR . '/profiles/*-' . $donorUsername . '.txt');
-    if ($existing) return $existing[0];
-
-    if (!$donorUserId) return null;
+    if (!ctype_digit((string)$donorUserId) || !$donorUsername ||
+        preg_match('~[\\x00/]~', $donorUsername)) return null;
 
     $profileFile = DS_DATA_DIR . '/profiles/' . $donorUserId . '-' . $donorUsername . '.txt';
+    if (file_exists($profileFile)) {
+        $profile = json_decode(file_get_contents($profileFile), true);
+        if (!is_array($profile) ||
+            !in_array((string)($profile['user_id'] ?? ''), [(string)$donorUserId, "$donorUserId-$donorUsername"], true) ||
+            ($profile['username'] ?? '') !== $donorUsername) return null;
+        return $profileFile;
+    }
+
     $authProfile = wh_fetchAuthProfile($donorUserId);
     $newProfile = [
         'user_id'       => $donorUserId,
@@ -572,8 +576,8 @@ function processProjectDonation($donation, $foundIndex, $webhookData) {
         'type' => 'project_donation',
         'project_id' => $donation['project_id'],
         'donation_id' => $donation['donation_id'],
-        'donor_username' => $donation['donor_username'] ?? null,
-        'donor_user_id' => $donation['donor_user_id'] ?? null,
+        'donor_username' => !empty($donation['donor_verified']) ? ($donation['donor_username'] ?? null) : null,
+        'donor_user_id' => !empty($donation['donor_verified']) ? ($donation['donor_user_id'] ?? null) : null,
         'donor_name' => $donation['donor_name'],
         'recipient_username' => $projectInfo['username'] ?? null,
         'amount_sats' => $amountSats,
@@ -589,8 +593,8 @@ function processProjectDonation($donation, $foundIndex, $webhookData) {
     saveJsonData($ledgerFile, $ledger);
 
     // Also write directly to donor's profile so profile page needs no ledger scan
-    $donorUsername = $donation['donor_username'] ?? null;
-    $donorUserId   = $donation['donor_user_id'] ?? null;
+    $donorUsername = !empty($donation['donor_verified']) ? ($donation['donor_username'] ?? null) : null;
+    $donorUserId   = !empty($donation['donor_verified']) ? ($donation['donor_user_id'] ?? null) : null;
     if ($donorUsername) {
         $profileFile = wh_ensureDonorProfileFile($donorUserId, $donorUsername);
         if ($profileFile) {
@@ -607,7 +611,7 @@ function processProjectDonation($donation, $foundIndex, $webhookData) {
             file_put_contents($profileFile, json_encode($profileData, JSON_PRETTY_PRINT));
             logWebhook("Appended donation to donor profile: $donorUsername");
         } else {
-            logWebhook("Could not append donation to donor profile for $donorUsername — no existing profile file and no donor_user_id to create one", 'WARNING');
+            logWebhook("Could not append donation to donor profile for $donorUsername — invalid or conflicting donor identity", 'WARNING');
         }
     }
 

@@ -227,8 +227,11 @@ document.addEventListener('DOMContentLoaded', function() {
     var username  = payload.username || '';
 
     // Check roles via API (can't trust client-side JWT alone for admin gate)
-    fetch('/api/simple-profile.php?action=check_roles&roles=admin&user_id=' + encodeURIComponent(_adminUserId)
-          + (username ? '&username=' + encodeURIComponent(username) : ''))
+    fetch('/api/simple-profile.php?action=check_roles&roles=admin', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({jwt: jwt})
+    })
         .then(function(r) { return r.json(); })
         .then(function(data) {
             document.getElementById('loading').style.display = 'none';
@@ -253,9 +256,10 @@ function searchUsers() {
     results.innerHTML = '';
 
     var jwt = sessionStorage.getItem('jwt') || localStorage.getItem('jwt');
-    fetch('/api/simple-profile.php?action=search&query=' + encodeURIComponent(q)
-          + '&user_id=' + encodeURIComponent(_adminUserId), {
-        headers: { 'Authorization': 'Bearer ' + jwt }
+    fetch('/api/simple-profile.php?action=search&query=' + encodeURIComponent(q), {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({jwt: jwt})
     })
         .then(function(r) { return r.json(); })
         .then(function(data) {

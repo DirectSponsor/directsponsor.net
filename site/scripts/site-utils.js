@@ -543,15 +543,17 @@ document.addEventListener('DOMContentLoaded', function() {
  */
 async function updateUserMenuDisplayName(userMenuButton, fallbackUsername) {
     try {
-        const combinedUserId = getCombinedUserId();
-        if (!combinedUserId) {
+        const jwt = sessionStorage.getItem('jwt') || localStorage.getItem('jwt');
+        if (!jwt) {
             userMenuButton.textContent = `👤 ${fallbackUsername}`;
             return;
         }
         
-        // Try to get display name and avatar from profile
-        const username = getValidUsername();
-        const response = await fetch(`api/simple-profile.php?action=profile&user_id=${combinedUserId}&username=${encodeURIComponent(username)}`);
+        const response = await fetch('api/simple-profile.php?action=profile', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({jwt: jwt})
+        });
         if (response.ok) {
             const data = await response.json();
             if (data.success && data.profile) {

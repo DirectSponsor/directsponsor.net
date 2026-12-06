@@ -1,10 +1,11 @@
 
-===============================================================================
+=============================================================================
+
 A question arose since the last session. We have centralized balance management across all sites, using auth.directsponsor.org (I think...) and then we have all the other userdata, like profiles etc being synced by syncthing across all servers/sites. 
 
 This can be a bit complex. Is it possible to re-structure things so that all userdata are on the auth server, no need to sync, and we send users there to do any operations like editing profile and so on. For data to view on each site, we could display that from the user html files, which are public, and only html, so we could pull that direct from those html files, no need for iframes etc, no cross-site stuff? Can we discuss how to go about doing this if it's possible? I think it may be a lot simpler than using syncthing. We could minimize the need for pulling data by having it all in the user profile pages, and even perhaps use comment tags to mark any bits we may beed to pull to show in the other sites. We may not even need to display any. If we send the users to auth server whenever they want to see their stats etc. Also if we do need to alter the non-balance data while a user is on e.g. roflfaucet, could we do that via api to the auth server too? 
 
-==============================================================================
+=============================================================================
 
 # Fundraiser & Donation System Migration Plan
 # RoflFaucet → DirectSponsor.net

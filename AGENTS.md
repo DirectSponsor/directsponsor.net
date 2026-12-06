@@ -60,7 +60,7 @@ Two things that follow from that, and are easy to undo by accident:
 | Local repo | `~/work/projects/directsponsor.net/` |
 | Storage | flat files under `userdata/`, no database, no runtime templating |
 | Build | `bash build.sh site` — expands CMS includes into `site/` |
-| Deploy | `bash deploy.sh --auto` — rsync to RN1, protects `userdata/` |
+| Deploy | `bash deploy.sh` — rsync to RN1, protects `userdata/`; `--auto` auto-commits and pushes the whole worktree, so avoid it when unrelated changes exist |
 | Auth | shared JWT from `auth.directsponsor.org` (es3), stored client-side as `jwt` in `localStorage`/`sessionStorage`, verified server-side |
 | Page weight | home page 5.7KB gzipped HTML, 19KB uncompressed (measured 2026-11-29) — nowhere near the ~200KB network budget |
 | Sponsorship groups | live since 2026-05-03; reminders since 2026-05-28 |
@@ -234,17 +234,17 @@ separately. Donors *can* donate to a queued fundraiser — deliberate, no blocki
 ### Donation flow
 
 1. Donor opens the modal — name pre-filled from the JWT (editable), guests may type or leave blank
-2. Amount → JS decodes the JWT for `donor_username` and `donor_user_id` (the `sub` claim), reads
-   the name field → POSTs to `project-donations-api.php`
+2. Amount → JS sends the JWT (if logged in) and editable display name to
+   `project-donations-api.php`; the endpoint verifies the JWT and derives donor ID/username
 3. That endpoint finds `{username}/{id}-config.json`, reads the Coinos key, POSTs to Coinos
 4. Invoice + QR shown; poll loop checks payment every 3s
 5. Coinos fires the webhook → `webhook.php` confirms
 6. `webhook.php` updates `<!-- current-amount -->` and appends an `<li>` to
    `<!-- recent_donations -->`
 7. Goal reached → file moves to `completed/`, queue advances
-8. `webhook.php` appends to the donor's `donations_made`, lazily creating the profile via
-   `wh_ensureDonorProfileFile()` if this is their first-ever write here. Needs `donor_user_id`; if
-   it's missing and no profile exists, a `WARNING` is logged rather than the entry being dropped
+8. `webhook.php` appends verified account donations to `donations_made`, lazily creating the
+   exact `{id}-{username}.txt` profile via `wh_ensureDonorProfileFile()`; guests are public
+   display names only, never account attribution
 9. `transaction-ledger.json` updated
 
 ### Sponsorship groups (live)
@@ -364,17 +364,22 @@ Ordered by damage. Each of these has cost a debugging session.
    `mb_strimwidth()` and friends in anything that runs there.
 3. **Apache strips the `Authorization` header.** Send the JWT in the request body as `jwt`;
    `save-post.php` and `save-fundraiser.php` both fall back to `$input['jwt']`.
-4. **The donor profile may not exist yet.** Donating is often a user's first action here, so
-   `webhook.php` needs `donor_user_id` (threaded JWT `sub` → `fundraiser.html` →
-   `project-donations-api.php` → pending entry → ledger) to create the profile via
-   `wh_ensureDonorProfileFile()`. Without it a `WARNING` is logged. If the weekly `reconcile.py`
-   alert says "Missing from donor profiles", check `webhook.log` for those warnings first.
-5. **Profile files are `{id}-{username}.txt`** — the webhook's glob must be `*-{username}.txt`.
+4. **The donor profile may not exist yet.** Donating is often a user's first action here.
+   `project-donations-api.php` verifies the JWT, records verified attribution in pending data,
+   and `webhook.php` creates only the exact `{id}-{username}.txt` on confirmation.
+   Unverified/legacy pending payments remain financially recorded but get no account attribution.
+   Check `webhook.log` for failed profile writes.
+5. **Profile IDs must come from a verified login.** Own-profile actions require POST + JWT
+   for own-profile reads/writes; GET `public_profile` remains public. The exact filename is
+   `{numeric-id}-{username}.txt`, never a glob by username or a request-supplied combined ID.
+   A malformed `1-clickforcharity.txt` remains on RN1 (created 2026-11-16); its sole December
+   donation was copied to verified `263-clickforcharity.txt` on 2026-12-06. Never delete or
+   merge the malformed file without specific approval.
 6. **`recent_donations` must exist** in every fundraiser file, or donations stay invisible. Patch
    old ones:
    `sed -i 's|</body>|<!-- recent_donations --><!-- end recent_donations -->\n</body>|' <file>`
-7. **`my_donations` needs query params.** `getUserId()` reads GET/POST, not the Authorization
-   header — `loadMyDonations()` must pass `user_id` and `username` as query params.
+7. **`my_donations` requires a verified JWT in the POST body.** Apache
+   strips Authorization headers, so do not rely on them for this or other own-profile actions.
 8. **Coinos keys are Bearer JWTs and they expire.** `user not provided` from invoice creation means
    the key needs regenerating in the Coinos account settings.
 9. **strfry's DB is not writable by `www-data`.** `/var/lib/strfry/db/` is root-owned, so PHP-FPM
@@ -475,7 +480,7 @@ Superseded 2026-11-29. Nothing was dropped without saying where it went.
   `@DS_AuthBot` report at 03:00 Sunday, driven by `reconcile.py` / `reconcile-notify.sh`. Removed
   from pending.
 
-*Last updated: 2026-11-29*
+*Last updated: 2026-12-06*
 
 ## Open
 
