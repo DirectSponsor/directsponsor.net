@@ -30,6 +30,22 @@ interactively with the git commit/push prompt declined; its dry run showed
 9 content updates and no deletions. `--auto` would have committed and pushed
 unrelated worktree changes.
 
+### Remaining profile audit — read-only, 2026-12-06
+
+Seven active files (`1-admin`, `1-directsponsor`, `1-owner`, `1-test`, `1-x`,
+`2-admin`, `2-test`; all `.txt`) have blank usernames and combined strings
+as stored IDs. They were created within 08:58-08:59 UTC on 2026-11-16.
+Auth IDs 1 and 2 belong to `andytest1` and `andytest2`, not those suffixes.
+`datatransaction-ledger.txt`, created 2026-06-28, is the same default-only
+shape with a nonnumeric ID. All eight have zero donations, member-only roles,
+default settings/stats, and no nonempty profile fields or wallet/Nostr keys.
+They look like request-generated artifacts; the exact requests are unverified.
+No files were moved or deleted in this audit.
+
+`2-andytest2.txt` is different: auth ID 2 really is `andytest2`. Its stored
+combined ID is a legacy format accepted by the site; it has admin role,
+a Nostr key, and 30 profile donations matched by ledger signatures. Keep it.
+
 ## What's done and live
 
 ### Infrastructure

@@ -4,12 +4,11 @@
 - [ ] Publish the 2026-12-06 bug-fix entry in `site/changelog.html` on the next
   approved site deploy. It was added locally after the live fix; avoid another
   `deploy.sh` run solely for this static entry (`rsync --delete`).
-- [ ] Audit the other local profiles on RN1: seven more `1-`/`2-` files with
-  blank usernames and one nonstandard filename. `2-andytest2.txt` uses a
-  legacy combined ID but has a real username and 30 recorded donations;
-  do not treat it as disposable. Do not delete or merge by filename alone.
-  The `clickforcharity` entry was repaired and its malformed source moved to
-  `userdata/archive/profiles/` on 2026-12-06 (see `PROGRESS.md`).
+- [ ] Decide whether to archive the eight default-only malformed profile files
+  identified in `PROGRESS.md` (read-only audit 2026-12-06). They hold no
+  donations or keys, but move them only with explicit approval; do not delete.
+  Keep `2-andytest2.txt`: it is a real, populated account despite its legacy
+  combined ID. The earlier `clickforcharity` file is already archived.
 
 ## Payment recovery — before real user traffic
 
