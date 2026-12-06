@@ -3,7 +3,7 @@ _Last updated: 2026-12-06_
 
 ## Profile identity repair — deployed 2026-12-06
 
-RN1 has `1-clickforcharity.txt` (blank username, stored ID `1-clickforcharity`) as well as the
+RN1 had `1-clickforcharity.txt` (blank username, stored ID `1-clickforcharity`) alongside the
 real `263-clickforcharity.txt`. The former was created 2026-11-16, apparently by the unauthenticated
 own-profile GET lazy-create path; the exact request is no longer in access logs. On 2026-12-03
 the webhook's username-only glob appended a 30,000-sat donation to the malformed file. The
@@ -20,7 +20,11 @@ user ID 263, timestamp, project and recipient) and was copied into
 `263-clickforcharity.txt`; the source file was not changed. Root-only backups of
 both profiles are at `/root/.ds-profile-{1,263}-clickforcharity-2026-12-06.bak`
 (mode 600). Reconciliation now passes all checks with zero discrepancies.
-Keep the malformed file until Andy explicitly approves its removal. RN1
+The malformed source was moved, byte-for-byte, to
+`/var/www/directsponsor.net/userdata/archive/profiles/1-clickforcharity.txt`
+(root:root, mode 600; archive directories mode 700) so remaining username-glob
+readers cannot pick it first. RN1's userdata backup includes this archive.
+Do not delete it without separate approval. RN1
 userdata is not in git and is excluded from deploy. `bash deploy.sh` ran
 interactively with the git commit/push prompt declined; its dry run showed
 9 content updates and no deletions. `--auto` would have committed and pushed

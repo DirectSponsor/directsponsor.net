@@ -74,6 +74,7 @@ Two things that follow from that, and are easy to undo by accident:
 userdata/
   profiles/{userId}-{username}.txt        # JSON: roles, display_name, coinos_api_key,
                                           #   donations_made[], nostr_privkey/nostr_pubkey
+  archive/profiles/                       # retained malformed profiles; not scanned by site
   projects/{username}/
     {id}-config.json                      # Coinos API key for this project
     active/001.html                       # comment-tags hold all data + donor list
@@ -372,9 +373,9 @@ Ordered by damage. Each of these has cost a debugging session.
 5. **Profile IDs must come from a verified login.** Own-profile actions require POST + JWT
    for own-profile reads/writes; GET `public_profile` remains public. The exact filename is
    `{numeric-id}-{username}.txt`, never a glob by username or a request-supplied combined ID.
-   A malformed `1-clickforcharity.txt` remains on RN1 (created 2026-11-16); its sole December
-   donation was copied to verified `263-clickforcharity.txt` on 2026-12-06. Never delete or
-   merge the malformed file without specific approval.
+   The malformed `1-clickforcharity.txt` was moved to `userdata/archive/profiles/` on
+   2026-12-06 after its donation was copied to `263-clickforcharity.txt`. It is retained
+   root-only; never delete it without specific approval.
 6. **`recent_donations` must exist** in every fundraiser file, or donations stay invisible. Patch
    old ones:
    `sed -i 's|</body>|<!-- recent_donations --><!-- end recent_donations -->\n</body>|' <file>`

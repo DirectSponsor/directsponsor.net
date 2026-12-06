@@ -8,8 +8,8 @@
   blank usernames and one nonstandard filename. `2-andytest2.txt` uses a
   legacy combined ID but has a real username and 30 recorded donations;
   do not treat it as disposable. Do not delete or merge by filename alone.
-  The `clickforcharity` entry was repaired on 2026-12-06 (see `PROGRESS.md`);
-  its malformed source remains on disk pending a separate cleanup decision.
+  The `clickforcharity` entry was repaired and its malformed source moved to
+  `userdata/archive/profiles/` on 2026-12-06 (see `PROGRESS.md`).
 
 ## Payment recovery — before real user traffic
 
