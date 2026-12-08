@@ -1,10 +1,9 @@
 
-## Promotion opt-in rollout
+## Promotion agent handoff
 
-- [ ] Provision `/etc/ds-agent-token` on RN1 (root:www-data, 640), distribute the same
-  token to the agent through its secret manager, then build/deploy and verify that
-  the roster returns 403 without the header and 200 with it. Remove the pending
-  note in `../clickforcharity.net/share-news-posts.md` after deployment.
+- [ ] Configure the downstream agent with the token from local `pass` entry
+  `infrastructure/ds-agent-token` through its own secret manager; verify an
+  authenticated roster request from the agent host. Never put it in code or a browser.
 
 ## Payment recovery — before real user traffic
 

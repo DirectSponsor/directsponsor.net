@@ -160,8 +160,8 @@ Default role `member`. `recipient` and `admin` are assigned manually — via SSH
 The `simple-profile.php?action=recipients` roster requires `X-Agent-Token`; RN1 reads the
 server-only `/etc/ds-agent-token` (root:www-data, 640), outside the web root. It returns only
 usernames and fails closed with 403 if the file is missing or the token does not match.
-Provision the token on RN1 and share it with the agent via a secret manager before deploying
-this change; never put the token in this repo or a browser.
+The matching local encrypted `pass` entry is `infrastructure/ds-agent-token`; pass it to the
+downstream agent through its secret manager, never through this repo or a browser.
 
 ### Key files
 
