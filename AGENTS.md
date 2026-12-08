@@ -77,7 +77,7 @@ userdata/
   archive/profiles/                       # retained malformed profiles; not scanned by site
   projects/{username}/
     {id}-config.json                      # Coinos API key for this project
-    active/001.html                       # comment-tags hold all data + donor list
+    active/001.html                       # comment-tags hold all data + donor list + promote
     active/002.html                       # queued next fundraiser
     completed/001.html                    # moved here by the webhook on goal reached
     archive/                              # old/migrated files, kept for reference
@@ -86,7 +86,7 @@ userdata/
   data/fx-rates.json                      # FX cache, 1 hour TTL
   data/post-notify-state.json             # cron watermark
   sponsorship-groups/{username}.json      # one file per recipient
-  posts/{username}/*.json                 # top-level posts; replies in comments/
+  posts/{username}/*.json                 # top-level posts including promote; replies in comments/
   logs/project_payments.log
   logs/webhook.log
 ```
@@ -157,6 +157,11 @@ JSON in `{userId}-{username}.txt`:
 
 Default role `member`. `recipient` and `admin` are assigned manually — via SSH (below) or
 `site/admin.html`. **Roles are read server-side from this file, never from the JWT.**
+The `simple-profile.php?action=recipients` roster requires `X-Agent-Token`; RN1 reads the
+server-only `/etc/ds-agent-token` (root:www-data, 640), outside the web root. It returns only
+usernames and fails closed with 403 if the file is missing or the token does not match.
+Provision the token on RN1 and share it with the agent via a secret manager before deploying
+this change; never put the token in this repo or a browser.
 
 ### Key files
 
@@ -172,7 +177,7 @@ Default role `member`. `recipient` and `admin` are assigned manually — via SSH
 | `site/api/project-donations-api.php` | Coinos invoice creation |
 | `site/api/fundraiser-api.php` | Fundraiser data reader (parses comment-tags) |
 | `site/api/save-fundraiser.php` | Create/update fundraiser HTML + `config.json` |
-| `site/api/simple-profile.php` | Profile CRUD, role management, public `recipients` roster, `my_donations` action |
+| `site/api/simple-profile.php` | Profile CRUD, role management, token-protected `recipients` roster, `my_donations` action |
 | `site/api/sponsorship-api.php` | Sponsorship groups (see Systems) |
 | `site/api/save-post.php` | News posts; also publishes to Nostr over WebSocket |
 | `site/api/jwt-verify.php` | Shared JWT HMAC-SHA256 verification, secret from `/etc/ds-jwt-secret` |

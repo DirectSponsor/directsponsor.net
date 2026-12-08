@@ -387,8 +387,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'search') {
     exit;
 }
 
-// Public recipient roster: expose usernames only, never the underlying profile data.
+// Agent recipient roster: expose usernames only, never the underlying profile data.
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'recipients') {
+    $tokenFile = getenv('DS_AGENT_TOKEN_FILE') ?: '/etc/ds-agent-token';
+    $expected = is_readable($tokenFile) ? trim(file_get_contents($tokenFile)) : '';
+    $provided = $_SERVER['HTTP_X_AGENT_TOKEN'] ?? '';
+    if ($expected === '' || !is_string($provided) || !hash_equals($expected, $provided)) {
+        http_response_code(403);
+        echo json_encode(['error' => 'Forbidden']);
+        exit;
+    }
     $profilesDir = USERDATA_DIR . '/profiles';
     if (!is_dir($profilesDir)) {
         http_response_code(500);

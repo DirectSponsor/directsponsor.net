@@ -314,6 +314,11 @@ function dsLogout() {
             <label><input type="checkbox" id="f-hidden"> Hidden fundraiser (admin only)</label>
             <p class="hint">Not shown in public listings. Fully functional — use for testing features via direct URL.</p>
         </div>
+        <fieldset class="form-group">
+            <legend>May we promote this fundraiser?</legend>
+            <label><input type="radio" name="f-promote" value="yes" required> Yes</label>
+            <label><input type="radio" name="f-promote" value="no" required> No</label>
+        </fieldset>
 
         <div style="margin-top:1em;">
             <button class="save-btn" id="save-btn" onclick="saveProject()">💾 Save Changes</button>
@@ -435,6 +440,7 @@ function showCompletedView(f) {
 function cloneProject() {
     _cloneData.status = 'active';
     populateForm(_cloneData);
+    document.querySelectorAll('input[name="f-promote"]').forEach(function(input) { input.checked = false; });
     _projectId = null;  // force auto-assign of new ID on save
     document.getElementById('form-subtitle').textContent = 'New Fundraiser (based on: ' + (_cloneData.title || '') + ')';
     show('edit-form-wrap');
@@ -466,6 +472,7 @@ function populateForm(f) {
     document.getElementById('f-image-url').value       = f.image_url || '';
     document.getElementById('f-website-url').value     = f.website_url || '';
     document.getElementById('f-hidden').checked        = (f.status === 'hidden');
+    document.querySelector('input[name="f-promote"][value="' + (f.promote === 'yes' ? 'yes' : 'no') + '"]').checked = true;
     // Show existing image preview if available
     if (f.image_url) {
         document.getElementById('preview-img').src = f.image_url;
@@ -666,9 +673,11 @@ function saveProject() {
     var title       = document.getElementById('f-title').value.trim();
     var currency    = document.getElementById('f-goal-currency').value.trim().toUpperCase();
     var fiatAmount  = parseFloat(document.getElementById('f-goal-fiat-amount').value);
+    var promoteChoice = document.querySelector('input[name="f-promote"]:checked');
     if (!title) { status.textContent = 'Please enter a project title.'; return; }
     if (!currency) { status.textContent = 'Please enter a currency for your goal (e.g. GHS or USD).'; return; }
     if (!fiatAmount || fiatAmount <= 0) { status.textContent = 'Please enter a goal amount greater than zero.'; return; }
+    if (!promoteChoice) { status.textContent = 'Please choose yes or no for promotion.'; document.querySelector('input[name="f-promote"]').focus(); return; }
 
     btn.disabled = true;
     btn.textContent = 'Saving...';
@@ -690,7 +699,8 @@ function saveProject() {
         image_url:        document.getElementById('f-image-url').value.trim(),
         category:         document.getElementById('f-category').value,
         coinos_api_key:   document.getElementById('f-coinos-api-key').value.trim(),
-        status:           (_isAdmin && document.getElementById('f-hidden').checked) ? 'hidden' : 'active'
+        status:           (_isAdmin && document.getElementById('f-hidden').checked) ? 'hidden' : 'active',
+        promote:          promoteChoice.value
     };
 
     fetch('/api/save-fundraiser.php', {

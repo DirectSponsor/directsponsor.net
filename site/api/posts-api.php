@@ -75,6 +75,7 @@ if ($action === 'feed') {
                     'link_preview'  => $data['link_preview'] ?? null,
                     'link'          => $data['link'] ?? '',
                     'kind'          => (($data['kind'] ?? '') === 'news') ? 'news' : 'post',
+                    'promote'       => ($data['promote'] ?? '') === 'yes' ? 'yes' : 'no',
                     'created'       => $data['created'] ?? 0,
                     'updated'       => $data['updated'] ?? $data['created'] ?? 0,
                     'comment_count' => commentCount($uname, $pid),
@@ -110,6 +111,7 @@ if ($action === 'post') {
     }
 
     $data = json_decode(file_get_contents($files[0]), true);
+    $data['promote'] = ($data['promote'] ?? '') === 'yes' ? 'yes' : 'no';
     echo json_encode(['success' => true, 'post' => $data]);
     exit;
 }
@@ -139,6 +141,7 @@ if ($action === 'user_posts') {
                 'link_preview'  => $data['link_preview'] ?? null,
                 'link'          => $data['link'] ?? '',
                 'kind'          => (($data['kind'] ?? '') === 'news') ? 'news' : 'post',
+                'promote'       => ($data['promote'] ?? '') === 'yes' ? 'yes' : 'no',
                 'created'       => $data['created'] ?? 0,
                 'updated'       => $data['updated'] ?? $data['created'] ?? 0,
                 'comment_count' => commentCount($uname, $pid),
@@ -187,6 +190,7 @@ if ($action === 'news_feed') {
                 'link_title'   => ds_plain($preview['title'] ?? '', 200),
                 'image'        => $image,
                 'share_url'    => 'https://directsponsor.net/posts.html?user=' . rawurlencode($uname) . '&post_id=' . rawurlencode($pid),
+                'promote'      => ($data['promote'] ?? '') === 'yes' ? 'yes' : 'no',
                 'created'      => $created,
                 'updated'      => $data['updated'] ?? $created,
             ];

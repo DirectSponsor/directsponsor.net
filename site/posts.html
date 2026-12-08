@@ -199,6 +199,11 @@ function dsLogout() {
                 <button onclick="clearImage()" style="background:none;border:none;color:#c00;cursor:pointer;font-size:0.9em;margin-left:0.3em;">✕</button>
             </span>
         </div>
+        <fieldset id="post-promote-wrap" style="display:none;">
+            <legend>May we promote this post?</legend>
+            <label><input type="radio" name="post-promote" value="yes" required> Yes</label>
+            <label><input type="radio" name="post-promote" value="no" required> No</label>
+        </fieldset>
         <div class="write-box-actions">
             <div class="write-box-actions-left">
                 <button class="article-toggle" onclick="toggleArticle()" id="article-toggle-btn">✏️ Write an article ▾</button>
@@ -267,6 +272,7 @@ function dsLogout() {
 var _jwt = sessionStorage.getItem('jwt') || localStorage.getItem('jwt');
 var _username = null, _userId = null;
 var _editingPostId = null;
+var _isRecipient = false;
 var _postMode = 'update';
 
 if (_jwt) {
@@ -282,7 +288,9 @@ if (_jwt) {
             .then(function(d) {
                 var roles = (d.profile && d.profile.roles) || [];
                 if (roles.indexOf('recipient') !== -1) {
+                    _isRecipient = true;
                     document.getElementById('post-mode-switch').classList.add('open');
+                    document.getElementById('post-promote-wrap').style.display = '';
                 }
             })
             .catch(function() {});
@@ -465,6 +473,12 @@ function syncBtn2() {
 function submitPost() {
     var news = _postMode === 'news';
     var intro, title, body, link, kind;
+    var promoteChoice = document.querySelector('input[name="post-promote"]:checked');
+    if (_isRecipient && !promoteChoice) {
+        setStatus('Please choose yes or no for promotion.', true);
+        document.querySelector('input[name="post-promote"]').focus();
+        return;
+    }
     if (news) {
         title = document.getElementById('news-title').value.trim();
         intro = document.getElementById('news-description').value.trim();
@@ -495,6 +509,7 @@ function submitPost() {
             body:      body,
             link:      link,
             kind:      kind,
+            promote:   _isRecipient ? promoteChoice.value : 'no',
             image_url: document.getElementById('post-image-url').value,
             post_id:   _editingPostId || '',
             jwt:       _jwt,
@@ -524,6 +539,9 @@ function editPost(postId, username) {
             var p = d.post;
             document.getElementById('write-box-wrap').style.display = '';
             _editingPostId = null;
+            if (_isRecipient) {
+                document.querySelector('input[name="post-promote"][value="' + (p.promote === 'yes' ? 'yes' : 'no') + '"]').checked = true;
+            }
             if (p.kind === 'news') {
                 document.getElementById('post-intro').value = '';
                 document.getElementById('post-title').value = '';
@@ -565,6 +583,7 @@ function editPost(postId, username) {
 
 function resetComposer() {
     _editingPostId = null;
+    document.querySelectorAll('input[name="post-promote"]').forEach(function(input) { input.checked = false; });
     document.getElementById('post-intro').value = '';
     document.getElementById('post-title').value = '';
     document.getElementById('post-body').innerHTML = '';

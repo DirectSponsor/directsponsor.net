@@ -7,10 +7,10 @@
  * POST /api/save-fundraiser.php
  * Body (JSON):
  *   user_id, project_id, title, description, full_description,
- *   target_amount, location, website_url, category, status
+ *   target_amount, location, website_url, category, status, promote (yes/no)
  */
 
-define('DS_DATA_DIR', '/var/www/directsponsor.net/userdata');
+define('DS_DATA_DIR', getenv('DS_USERDATA') ?: '/var/www/directsponsor.net/userdata');
 define('PROJECTS_DIR', DS_DATA_DIR . '/projects');
 define('USERDATA_DIR', DS_DATA_DIR);
 
@@ -123,6 +123,13 @@ if (($input['action'] ?? '') === 'delete') {
     exit;
 }
 
+$promote = $input['promote'] ?? null;
+if (!in_array($promote, ['yes', 'no'], true)) {
+    http_response_code(400);
+    echo json_encode(['error' => 'Choose whether to promote this fundraiser (yes or no)']);
+    exit;
+}
+
 // Resolve project_id: if provided and file exists, edit it; otherwise auto-assign next free number
 $raw_project_id = preg_replace('/[^a-z0-9-]/', '', strtolower($input['project_id'] ?? ''));
 $userProjectDir  = PROJECTS_DIR . '/' . $target_username;
@@ -172,6 +179,7 @@ if (!file_exists($htmlFile)) {
 <!-- recipient-name -->' . htmlspecialchars($target_username, ENT_QUOTES) . '<!-- end recipient-name -->
 <!-- category -->General<!-- end category -->
 <!-- status -->active<!-- end status -->
+<!-- promote -->no<!-- end promote -->
 <!-- location --><!-- end location -->
 <!-- website-url --><!-- end website-url -->
 <!-- image-url --><!-- end image-url -->
@@ -226,6 +234,7 @@ $fields = [
     'image-url'        => $input['image_url']         ?? null,
     'category'         => $input['category']          ?? null,
     'status'           => $input['status']            ?? null,
+    'promote'          => $promote,
     'coinos-api-key'   => $input['coinos_api_key']    ?? null,
     'goal-currency'    => isset($input['goal_currency'])    ? strtoupper(preg_replace('/[^A-Za-z]/', '', $input['goal_currency'])) : null,
     'goal-fiat-amount' => $input['goal_fiat_amount']  ?? null,

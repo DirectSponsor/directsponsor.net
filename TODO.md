@@ -1,4 +1,11 @@
 
+## Promotion opt-in rollout
+
+- [ ] Provision `/etc/ds-agent-token` on RN1 (root:www-data, 640), distribute the same
+  token to the agent through its secret manager, then build/deploy and verify that
+  the roster returns 403 without the header and 200 with it. Remove the pending
+  note in `../clickforcharity.net/share-news-posts.md` after deployment.
+
 ## Payment recovery — before real user traffic
 
 - [ ] Verify Coinos read-only payment-history reconciliation after restoring

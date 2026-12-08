@@ -160,6 +160,20 @@ if (!$callerUsername || !$callerId) {
     exit;
 }
 
+$isRecipient = ds_is_recipient($callerUsername);
+$promote = $input['promote'] ?? null;
+if ($isRecipient && !in_array($promote, ['yes', 'no'], true)) {
+    http_response_code(400);
+    echo json_encode(['error' => 'Choose whether to promote this post (yes or no)']);
+    exit;
+}
+if (!$isRecipient && $promote === 'yes') {
+    http_response_code(403);
+    echo json_encode(['error' => 'Only recipients can promote posts']);
+    exit;
+}
+$promote = $isRecipient ? $promote : 'no';
+
 // Parse fields
 $intro = trim($input['intro'] ?? '');
 $title = trim(preg_replace('/\s+/u', ' ', strip_tags($input['title'] ?? '')));
@@ -201,7 +215,7 @@ if ($post_id) {
 }
 
 if ($kind === 'news') {
-    if (!ds_is_recipient($callerUsername)) {
+    if (!$isRecipient) {
         http_response_code(403);
         echo json_encode(['error' => 'News updates are for recipients']);
         exit;
@@ -251,6 +265,7 @@ if ($post) {
     $post['body']      = $body;
     $post['image_url'] = $image_url;
     $post['kind']      = $kind;
+    $post['promote']   = $promote;
     $post['updated']   = time();
     if ($kind === 'news') $post['link'] = $link;
 } else {
@@ -270,6 +285,7 @@ if ($post) {
         'body'      => $body,
         'image_url' => $image_url,
         'kind'      => $kind,
+        'promote'   => $promote,
         'created'   => $ts,
         'updated'   => $ts,
     ];

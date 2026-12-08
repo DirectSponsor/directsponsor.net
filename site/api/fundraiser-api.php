@@ -1,6 +1,6 @@
 <?php
 // DirectSponsor Data Directory Configuration
-define('DS_DATA_DIR', '/var/www/directsponsor.net/userdata');
+define('DS_DATA_DIR', getenv('DS_USERDATA') ?: '/var/www/directsponsor.net/userdata');
 define('PROJECTS_DIR', DS_DATA_DIR . '/projects');
 define('FX_CACHE_FILE', DS_DATA_DIR . '/fx-rates.json');
 define('FX_CACHE_TTL', 3600); // seconds — refresh rates once per hour
@@ -134,6 +134,7 @@ function parseProjectFromHTML($htmlFile, $projectId) {
         'currency' => 'sats',
         'category' => extractByComments($html, 'category', 'General'),
         'status' => extractByComments($html, 'status', 'active'),
+        'promote' => extractByComments($html, 'promote', 'no') === 'yes' ? 'yes' : 'no',
         'created_date' => time(),
         'last_updated' => filemtime($htmlFile),
         'lightning_address' => extractByComments($html, 'lightning-address', ''),
@@ -178,6 +179,7 @@ function convertToFundraiserFormat($projectData) {
         'category' => $projectData['category'] ?? 'General',
         'type' => 'one-time',
         'status' => $projectData['status'] ?? 'active',
+        'promote' => $projectData['promote'] ?? 'no',
         'created_date' => $projectData['created_date'] ?? time(),
         'last_updated' => $projectData['last_updated'] ?? null,
         'lightning_address' => $projectData['lightning_address'] ?? null,
