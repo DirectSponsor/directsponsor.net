@@ -76,7 +76,7 @@ if ($action === 'feed') {
                     'link'          => $data['link'] ?? '',
                     'kind'          => (($data['kind'] ?? '') === 'news') ? 'news' : 'post',
                     'created'       => $data['created'] ?? 0,
-                    'updated'       => $data['updated'] ?? 0,
+                    'updated'       => $data['updated'] ?? $data['created'] ?? 0,
                     'comment_count' => commentCount($uname, $pid),
                 ];
             }
@@ -140,6 +140,7 @@ if ($action === 'user_posts') {
                 'link'          => $data['link'] ?? '',
                 'kind'          => (($data['kind'] ?? '') === 'news') ? 'news' : 'post',
                 'created'       => $data['created'] ?? 0,
+                'updated'       => $data['updated'] ?? $data['created'] ?? 0,
                 'comment_count' => commentCount($uname, $pid),
             ];
         }
@@ -187,6 +188,7 @@ if ($action === 'news_feed') {
                 'image'        => $image,
                 'share_url'    => 'https://directsponsor.net/posts.html?user=' . rawurlencode($uname) . '&post_id=' . rawurlencode($pid),
                 'created'      => $created,
+                'updated'      => $data['updated'] ?? $created,
             ];
         }
     }
