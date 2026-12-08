@@ -1,6 +1,6 @@
 <?php
 // DirectSponsor Data Directory Configuration
-define('DS_DATA_DIR', '/var/www/directsponsor.net/userdata');
+define('DS_DATA_DIR', getenv('DS_USERDATA') ?: '/var/www/directsponsor.net/userdata');
 define('USERDATA_DIR', DS_DATA_DIR);
 
 function nostr_build_kind0_content($profile, $username) {
@@ -384,6 +384,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'search') {
         'results' => $results,
         'count' => count($results)
     ]);
+    exit;
+}
+
+// Public recipient roster: expose usernames only, never the underlying profile data.
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'recipients') {
+    $profilesDir = USERDATA_DIR . '/profiles';
+    if (!is_dir($profilesDir)) {
+        http_response_code(500);
+        echo json_encode(['error' => 'Profiles unavailable']);
+        exit;
+    }
+    $usernames = [];
+    foreach (glob($profilesDir . '/*.txt') ?: [] as $file) {
+        if (!preg_match('/^([0-9]+)-([a-z0-9_-]+)\.txt$/', basename($file), $match)) continue;
+        $profile = json_decode(file_get_contents($file), true);
+        if (!is_array($profile) ||
+            (string)($profile['user_id'] ?? '') !== $match[1] ||
+            ($profile['username'] ?? '') !== $match[2] ||
+            !is_array($profile['roles'] ?? null) ||
+            !in_array('recipient', $profile['roles'], true)) continue;
+        $usernames[$match[2]] = true;
+    }
+    $usernames = array_keys($usernames);
+    sort($usernames, SORT_STRING);
+    echo json_encode(['success' => true, 'usernames' => $usernames]);
     exit;
 }
 

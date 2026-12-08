@@ -172,7 +172,7 @@ Default role `member`. `recipient` and `admin` are assigned manually — via SSH
 | `site/api/project-donations-api.php` | Coinos invoice creation |
 | `site/api/fundraiser-api.php` | Fundraiser data reader (parses comment-tags) |
 | `site/api/save-fundraiser.php` | Create/update fundraiser HTML + `config.json` |
-| `site/api/simple-profile.php` | Profile CRUD, role management, `my_donations` action |
+| `site/api/simple-profile.php` | Profile CRUD, role management, public `recipients` roster, `my_donations` action |
 | `site/api/sponsorship-api.php` | Sponsorship groups (see Systems) |
 | `site/api/save-post.php` | News posts; also publishes to Nostr over WebSocket |
 | `site/api/jwt-verify.php` | Shared JWT HMAC-SHA256 verification, secret from `/etc/ds-jwt-secret` |
