@@ -1,10 +1,4 @@
 
-## Profile identity repair — remaining publication
-
-- [ ] Publish the 2026-12-06 bug-fix entry in `site/changelog.html` on the next
-  approved site deploy. It was added locally after the live fix; avoid another
-  `deploy.sh` run solely for this static entry (`rsync --delete`).
-
 ## Payment recovery — before real user traffic
 
 - [ ] Verify Coinos read-only payment-history reconciliation after restoring
