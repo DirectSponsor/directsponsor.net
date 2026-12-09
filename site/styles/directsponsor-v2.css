@@ -1273,3 +1273,35 @@ ul li {
 .status-msg.error { color: #c00; }
 
 .section-title { font-size: 1.05em; font-weight: bold; border-bottom: 1px solid var(--border); padding-bottom: 0.35em; margin-bottom: 0.9em; color: var(--link); }
+
+/* === DONATE MODAL: approx dollar field === */
+/* Grey against the white sats field, so the sats amount is clearly the real one. */
+.amount-usd-wrap {
+    margin-top: -0.5em;
+    margin-bottom: 0.9em;
+}
+
+.amount-usd-label,
+.amount-usd-wrap span {
+    font-size: 0.85em;
+    color: var(--text-dim);
+}
+
+.amount-usd-wrap input.amount-usd-input {
+    flex: 0 0 6em;
+    padding: 0.4em 0.5em;
+    border: 1px solid var(--border);
+    border-radius: 0.3em;
+    background: var(--bg-subtle);
+    color: var(--text-sec);
+    font-size: 0.95em;
+}
+
+.amount-usd-wrap input.amount-usd-input:focus {
+    background: var(--bg-card);
+    color: var(--text);
+}
+
+.amount-usd-wrap input.amount-usd-input:disabled {
+    opacity: 0.6;
+}

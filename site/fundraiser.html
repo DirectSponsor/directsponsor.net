@@ -299,14 +299,6 @@
     margin-bottom: 0.75em;
 }
 
-/* Dollar value of the amount the donor is about to send */
-.amount-usd-hint {
-    font-size: 0.85em;
-    color: var(--text-dim);
-    margin: -0.6em 0 0.9em;
-    min-height: 1.2em;
-}
-
 #invoice-section {
     display: none;
     text-align: center;
@@ -709,13 +701,18 @@ function populateFundraiser(d) {
 function openDonateModal() {
     document.getElementById('donate-modal-overlay').classList.add('open');
 
-    // Bind the dollar hint once, then show the value for the current amount.
+    // Bind both amount fields once, then fill the dollar value for the current amount.
     var amountField = document.getElementById('custom-amount');
+    var usdField = document.getElementById('custom-amount-usd');
     if (amountField && !amountField.dataset.usdBound) {
         amountField.dataset.usdBound = '1';
-        amountField.addEventListener('input', updateUsdHint);
+        amountField.addEventListener('input', syncFromSats);
     }
-    updateUsdHint();
+    if (usdField && !usdField.dataset.satsBound) {
+        usdField.dataset.satsBound = '1';
+        usdField.addEventListener('input', syncFromUsd);
+    }
+    syncFromSats();
     refreshBtcPrice();
 
     var nameField = document.getElementById('donor-name');
@@ -748,23 +745,35 @@ function selectPreset(sats) {
     document.querySelectorAll('.preset-btn').forEach(function(b) {
         b.classList.toggle('selected', parseInt(b.dataset.sats) === sats);
     });
-    updateUsdHint();
+    syncFromSats();
 }
 
-/** Show the dollar value of the amount in the field. Sats stay the amount sent. */
-function updateUsdHint() {
-    var hint = document.getElementById('amount-usd-hint');
-    if (!hint) return;
-    var sats   = parseInt(document.getElementById('custom-amount').value, 10);
+/** Show the dollar value of the sats amount. Sats stay the amount that is sent. */
+function syncFromSats() {
+    var usdField = document.getElementById('custom-amount-usd');
+    if (!usdField) return;
     var btcUsd = parseFloat(window._btcUsd) || 0;
-    if (!sats || sats < 1 || btcUsd <= 0) {
-        hint.textContent = '';
+    // No price yet: leave the dollar field empty and unusable rather than wrong.
+    usdField.disabled = btcUsd <= 0;
+    var sats = parseInt(document.getElementById('custom-amount').value, 10);
+    if (btcUsd <= 0 || !sats || sats < 1) {
+        usdField.value = '';
         return;
     }
     var usd = sats / 100000000 * btcUsd;
-    hint.textContent = sats.toLocaleString() + ' sats ≈ ' + (usd < 0.01
-        ? 'less than $0.01'
-        : '$' + usd.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}));
+    usdField.value = usd < 0.1 ? String(parseFloat(usd.toFixed(4))) : usd.toFixed(2);
+}
+
+/** Typing dollars fills the sats field. Round up, so the donor sends at least that much. */
+function syncFromUsd() {
+    var btcUsd = parseFloat(window._btcUsd) || 0;
+    var usd = parseFloat(document.getElementById('custom-amount-usd').value);
+    if (btcUsd <= 0 || !usd || usd <= 0) return;
+    var sats = Math.ceil(usd / btcUsd * 100000000);
+    document.getElementById('custom-amount').value = sats;
+    document.querySelectorAll('.preset-btn').forEach(function(b) {
+        b.classList.toggle('selected', parseInt(b.dataset.sats) === sats);
+    });
 }
 
 /** Refresh the BTC/USD price when the modal opens, so a long-open page is not stale. */
@@ -774,7 +783,7 @@ function refreshBtcPrice() {
         .then(function(d) {
             if (d && d.success && parseFloat(d.btc_usd) > 0) {
                 window._btcUsd = parseFloat(d.btc_usd);
-                updateUsdHint();
+                syncFromSats();
             }
         })
         .catch(function() {});
@@ -919,7 +928,11 @@ function pollPayment(invoiceId) {
                 <input type="number" id="custom-amount" min="1" placeholder="custom amount" value="1000">
                 <span>sats</span>
             </div>
-            <p class="amount-usd-hint" id="amount-usd-hint"></p>
+            <div class="amount-input-wrap amount-usd-wrap">
+                <label class="amount-usd-label" for="custom-amount-usd">approx</label>
+                <input type="number" id="custom-amount-usd" class="amount-usd-input" min="0" step="any" placeholder="0.50" aria-label="Approximate amount in US dollars" disabled>
+                <span>USD</span>
+            </div>
             <div class="amount-input-wrap" style="margin-top:0.5em;">
                 <input type="text" id="donor-name" placeholder="Your name (optional)" style="width:100%;padding:0.4em 0.6em;border:1px solid #ddd;border-radius:0.3em;font-size:0.95em;">
             </div>

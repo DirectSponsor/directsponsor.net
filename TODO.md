@@ -82,6 +82,9 @@
   types or picks a preset. Done 2026-12-09: `1,000 sats ≈ $0.90`, USD only, from `btc_usd` on the
   `get` response and refreshed once per modal open from the new `action=price`. Verified locally in
   a browser (typing and the 50,000 preset). The field stays in sats. (Added 2026-12-09)
+- [x] Make the dollar value a greyed "approx" field beside the sats field, and let the donor type
+  dollars to set the sats. Done 2026-12-09: `custom-amount-usd` (label `approx`, USD), rounded up
+  to whole sats; the sats field stays the amount sent. CSS in `directsponsor-v2.css`.
 
 ## Recipient guidance on conversion
 
