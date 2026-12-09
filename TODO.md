@@ -61,6 +61,16 @@
   only if the Coinos keys turn out to be writable. (Found 2026-12-09)
 
 
+## Goal tracking
+
+- [ ] Decide the fate of `current-fiat-amount`. `save-fundraiser.php` writes it as `0` in a new
+  stub, nothing updates it, and nothing reads it; the goal check uses `current-amount` against the
+  fiat goal converted at the live rate. The fiat-locked total the tag was meant to hold cannot be
+  rebuilt from the donation history, and the seed in `evans/002` is wrong (8.014 USD against
+  319,009 sats received). Either build the tally, starting with a backfill agreed per fundraiser,
+  or drop the tag from the stub and the file format. (Found 2026-12-09)
+
+
 ## Evans update tool
 
 - [ ] Give Evans a way to post his own updates and raise the tree count on

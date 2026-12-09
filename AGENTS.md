@@ -122,17 +122,24 @@ donations never appear on the page.
   currency. Optional but strongly recommended for all new fundraisers.
 - **`target-amount`** — sats snapshot taken at creation. Display fallback only; not used for
   completion when a fiat goal exists.
-- **`current-amount`** — cumulative sats received, plain integer, no commas.
-- **`current-fiat-amount`** — cumulative fiat, **locked at the rate in effect when each donation
-  arrived**. Never drifts with price.
+- **`current-amount`** — cumulative sats received. The webhook writes it with thousands commas
+  (`number_format`), e.g. `319,009`, and every reader strips the commas before `intval()`.
+- **`current-fiat-amount`** — written as `0` in a new stub by `save-fundraiser.php` and never
+  updated after that. **No code reads it.** It was meant to hold cumulative fiat locked at each
+  donation's rate, but that was never built (see Archive). `evans/002` carries `8.014` from a
+  manual seed; it means nothing and nothing acts on it.
 
-Completion in `webhook.php`, three tiers:
+Completion in `webhook.php` has two branches, checked in this order:
 
-1. **Tier 1 (preferred)** — `current-fiat-amount >= goal-fiat-amount`. Requires the
-   `current-fiat-amount` tag to exist; immune to BTC price moves.
-2. **Tier 2 (fallback)** — convert the fiat goal to sats at the live rate, compare with
-   `current-amount`. Minor drift. For fundraisers created before the fiat tag existed.
-3. **Tier 3 (legacy)** — `current-amount` vs static `target-amount`. Sats-only fundraisers.
+1. **Fiat goal** — when `goal-currency` and `goal-fiat-amount` are set, convert the goal to sats at
+   the live rate and compare with `current-amount`. The sats needed therefore move with the BTC
+   price, so a fundraiser's local-currency percentage can rise or fall between donations.
+2. **Legacy sats target** — otherwise, when `target-amount > 0`, compare `current-amount` with it
+   as a fixed sats number.
+
+If neither applies the fundraiser never completes on its own. Today `andytest2/001` (status
+`hidden`, sats target 20000, no fiat goal) is the only branch-2 case, and `evans/002` and
+`maibelris/005` use branch 1.
 
 FX rates are cached in `userdata/fx-rates.json` for 1 hour (mempool.space + jsdelivr); a fresh
 cache means no external call. Advise recipients to withdraw and convert promptly — a fixed fiat
@@ -504,6 +511,11 @@ Superseded 2026-11-29. Nothing was dropped without saying where it went.
 - **"Reconciliation script (backend only, no UI)"** listed as pending — it exists: the weekly
   `@DS_AuthBot` report at 03:00 Sunday, driven by `reconcile.py` / `reconcile-notify.sh`. Removed
   from pending.
+- **The three-tier completion check and `current-fiat-amount` tally** — never built. Commit
+  `4f5751b` (2026-08-01, "track fiat value at receipt") says it added `satsToFiat()` and the tally
+  to `webhook.php`, but that commit changed only `AGENTS.md`; the deployed `webhook.php` has no
+  `current-fiat` or `satsToFiat` code. What runs is the two-branch check in **Data → Goals are
+  fiat, sats are the rail**.
 
 *Last updated: 2026-12-09*
 
