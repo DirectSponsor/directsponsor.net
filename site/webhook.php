@@ -34,10 +34,30 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 // Configuration
 define('WEBHOOK_SECRET', getenv('COINOS_WEBHOOK_SECRET') ?: 'your-webhook-secret-here');
 
+// DEBUG lines are off unless the flag file exists. Deliberately the same flag as
+// the payment log: `touch userdata/logs/payment-debug.on` switches both on.
+define('WEBHOOK_LOG_MAX_BYTES', 1048576);
+define('WEBHOOK_LOG_DEBUG_FLAG', LOGS_DIR . '/payment-debug.on');
+
 /**
- * Log webhook events
+ * Log webhook events. Step-by-step lines are DEBUG; only the confirmed payment,
+ * state changes and anything that goes wrong are written by default.
  */
 function logWebhook($message, $level = 'INFO') {
+    if ($level === 'DEBUG' && !file_exists(WEBHOOK_LOG_DEBUG_FLAG)) {
+        return;
+    }
+
+    if (!is_dir(LOGS_DIR)) {
+        mkdir(LOGS_DIR, 0755, true);
+    }
+
+    // Rotate at 1MB and keep one older file, so the pair stays near 2MB.
+    clearstatcache(true, LOG_FILE);
+    if (is_file(LOG_FILE) && filesize(LOG_FILE) > WEBHOOK_LOG_MAX_BYTES) {
+        @rename(LOG_FILE, LOG_FILE . '.1');
+    }
+
     $timestamp = date('Y-m-d H:i:s');
     $logEntry = "[$timestamp] [$level] $message" . PHP_EOL;
     file_put_contents(LOG_FILE, $logEntry, FILE_APPEND | LOCK_EX);
@@ -214,7 +234,7 @@ function extractPaymentHash($bolt11) {
  * Process payment confirmation - handles both site income and project donations
  */
 function processPaymentConfirmation($webhookData) {
-    logWebhook("Processing payment confirmation for invoice: " . ($webhookData['hash'] ?? 'unknown'));
+    logWebhook("Processing payment confirmation for invoice: " . ($webhookData['hash'] ?? 'unknown'), 'DEBUG');
     
     // Try PROJECT DONATIONS first
     $projectPending = loadJsonData(PROJECT_DONATIONS_DIR . '/pending.json');
@@ -231,7 +251,7 @@ function processPaymentConfirmation($webhookData) {
             $foundIndex = $index;
             $matchedDonation = $donation;
             $isProjectDonation = true;
-            logWebhook("Found PROJECT DONATION match for project: " . $donation['project_id']);
+            logWebhook("Found PROJECT DONATION match for project: " . $donation['project_id'], 'DEBUG');
             break;
         }
     }
@@ -248,7 +268,7 @@ function processPaymentConfirmation($webhookData) {
                 $foundIndex           = $index;
                 $matchedDonation      = $payment;
                 $isSponsorshipPayment = true;
-                logWebhook("Found SPONSORSHIP PAYMENT match for recipient: " . $payment['recipient']);
+                logWebhook("Found SPONSORSHIP PAYMENT match for recipient: " . $payment['recipient'], 'DEBUG');
                 break;
             }
         }
@@ -266,7 +286,7 @@ function processPaymentConfirmation($webhookData) {
                 $foundIndex = $index;
                 $matchedDonation = $donation;
                 $isProjectDonation = false;
-                logWebhook("Found SITE INCOME donation match");
+                logWebhook("Found SITE INCOME donation match", 'DEBUG');
                 break;
             }
         }
@@ -383,7 +403,7 @@ function updateProjectHtml($htmlFile, $donation, $amountSats) {
             logWebhook("Failed to read HTML file: $htmlFile", 'ERROR');
             return false;
         }
-        logWebhook("Read HTML file OK, length: " . strlen($html));
+        logWebhook("Read HTML file OK, length: " . strlen($html), 'DEBUG');
         
         // Update current amount (match HTML template format with hyphens)
         if (preg_match('/<!-- current-amount -->([^<]+)<!-- end current-amount -->/', $html, $matches)) {
@@ -432,14 +452,14 @@ function updateProjectHtml($htmlFile, $donation, $amountSats) {
             logWebhook("Failed to write temp file: $tempFile", 'ERROR');
             return false;
         }
-        logWebhook("Wrote temp file OK ($written bytes)");
+        logWebhook("Wrote temp file OK ($written bytes)", 'DEBUG');
         
         if (!rename($tempFile, $htmlFile)) {
             logWebhook("Failed to rename $tempFile to $htmlFile", 'ERROR');
             @unlink($tempFile);
             return false;
         }
-        logWebhook("Renamed temp file to $htmlFile OK");
+        logWebhook("Renamed temp file to $htmlFile OK", 'DEBUG');
         
         return true;
     } finally {
@@ -453,7 +473,7 @@ function updateProjectHtml($htmlFile, $donation, $amountSats) {
  * Process project donation confirmation
  */
 function processProjectDonation($donation, $foundIndex, $webhookData) {
-    logWebhook("Processing PROJECT donation for project: " . $donation['project_id']);
+    logWebhook("Processing PROJECT donation for project: " . $donation['project_id'], 'DEBUG');
     
     // Find project HTML file - use username from pending donation if available
     $projectInfo = findProjectHtmlFile($donation['project_id'], $donation['username'] ?? null);
@@ -505,14 +525,14 @@ function processProjectDonation($donation, $foundIndex, $webhookData) {
         $goalSats_gc = whFiatToSats($goalFiatAmount_gc, $goalCurrency_gc, $rates_gc);
         if ($goalSats_gc > 0) {
             $goalReached = ($currentAmount >= $goalSats_gc);
-            logWebhook("Goal check: currentSats=$currentAmount >= goalSats=$goalSats_gc (from $goalFiatAmount_gc $goalCurrency_gc) => " . ($goalReached ? 'REACHED' : 'not yet'));
+            logWebhook("Goal check: currentSats=$currentAmount >= goalSats=$goalSats_gc (from $goalFiatAmount_gc $goalCurrency_gc) => " . ($goalReached ? 'REACHED' : 'not yet'), 'DEBUG');
         } else {
             logWebhook("Goal check: FX rate unavailable, skipping completion check", 'WARNING');
         }
     } elseif ($targetAmount > 0) {
         // Legacy sats-only target
         $goalReached = ($currentAmount >= $targetAmount);
-        logWebhook("Goal check (sats): currentSats=$currentAmount >= targetSats=$targetAmount => " . ($goalReached ? 'REACHED' : 'not yet'));
+        logWebhook("Goal check (sats): currentSats=$currentAmount >= targetSats=$targetAmount => " . ($goalReached ? 'REACHED' : 'not yet'), 'DEBUG');
     }
 
     if ($goalReached) {
@@ -627,7 +647,7 @@ function processSponsorshipPayment($payment, $foundIndex, $webhookData) {
     $sponsorUsername = $payment['sponsor_username'];
     $amountSats      = (int)$payment['amount_sats'];
     $month           = $payment['month'] ?? date('Y-m');
-    logWebhook("Processing SPONSORSHIP payment: {$amountSats} sats from {$sponsorUsername} to {$recipient} ({$month})");
+    logWebhook("Processing SPONSORSHIP payment: {$amountSats} sats from {$sponsorUsername} to {$recipient} ({$month})", 'DEBUG');
 
     // Update group member record
     $slug      = preg_replace('/[^a-z0-9_\-]/', '', strtolower($recipient));
@@ -688,7 +708,7 @@ function processSponsorshipPayment($payment, $foundIndex, $webhookData) {
  * Process site income donation confirmation (legacy system)
  */
 function processSiteIncomeDonation($matchedDonation, $foundIndex, $webhookData) {
-    logWebhook("Processing SITE INCOME donation");
+    logWebhook("Processing SITE INCOME donation", 'DEBUG');
     
     // Load site income data
     $pending = loadJsonData(SITE_INCOME_DIR . '/pending.json');
@@ -750,7 +770,7 @@ function processSiteIncomeDonation($matchedDonation, $foundIndex, $webhookData) 
 try {
     // Get raw POST data
     $rawPayload = file_get_contents('php://input');
-    logWebhook("Webhook received, payload length: " . strlen($rawPayload));
+    logWebhook("Webhook received, payload length: " . strlen($rawPayload), 'DEBUG');
     
     // Parse JSON payload
     $webhookData = json_decode($rawPayload, true);
@@ -769,7 +789,7 @@ try {
         exit;
     }
 
-    logWebhook("Webhook data parsed: [secret redacted]");
+    logWebhook("Webhook data parsed: [secret redacted]", 'DEBUG');
     
     // Process payment confirmation
     if (processPaymentConfirmation($webhookData)) {
