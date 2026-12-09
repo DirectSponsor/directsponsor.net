@@ -401,6 +401,11 @@ Ordered by damage. Each of these has cost a debugging session.
     connects, so a deploy can succeed while showing that warning.
 13. **No global `ul` reset** (removed 2026-04-03). Lists that need markers stripped use
     `class="plain-list"`; WYSIWYG and post-body lists get explicit `list-style` in the stylesheet.
+14. **Commits and pushes are routine here.** Andy is the only developer, so an agent may commit its
+    own change and push `main` to `origin` without asking each time. This overrides the shared
+    rule to ask first. Keep each change in its own commit, match the message style in the log,
+    and say in the final message what was committed and pushed. Still avoid `deploy.sh --auto`
+    when the worktree holds unrelated changes, because it commits the whole worktree.
 
 ## Styling
 
