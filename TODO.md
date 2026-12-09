@@ -86,6 +86,15 @@
   dollars to set the sats. Done 2026-12-09: `custom-amount-usd` (label `approx`, USD), rounded up
   to whole sats; the sats field stays the amount sent. CSS in `directsponsor-v2.css`.
 
+## Warm FX cache from cron
+
+- [ ] Install the 30-minute FX refresh job on RN1. The script is written and tested
+  (`site/api/refresh-fx-rates.php`, CLI only, writes `userdata/fx-rates.json`, leaves the old file on
+  failure), but the cron line is not installed yet. Andy asked for it at 30 minutes rather than 15:
+  both are far inside the fair-use limits, and the fiat table only changes daily. Line:
+  `0,30 * * * * sudo -u www-data php /var/www/directsponsor.net/html/api/refresh-fx-rates.php >> /var/log/ds-fx-refresh.log 2>&1`
+  Run it as `www-data`, or the cache file becomes root-owned. (Added 2026-12-09)
+
 ## Recipient guidance on conversion
 
 - [ ] Nothing tells recipients on the site to convert sats to local currency promptly. The advice

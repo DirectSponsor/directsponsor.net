@@ -144,7 +144,8 @@ If neither applies the fundraiser never completes on its own. Today `andytest2/0
 `maibelris/005` use branch 1.
 
 FX rates are cached in `userdata/fx-rates.json` for 1 hour (mempool.space + jsdelivr); a fresh
-cache means no external call. Advise recipients to withdraw and convert promptly — a fixed fiat
+cache means no external call. A cron job refreshes that file every 30 minutes
+(`refresh-fx-rates.php`, see Systems → Cron), so normally no visitor waits for a fetch. Advise recipients to withdraw and convert promptly — a fixed fiat
 goal is reached faster or slower in sats as the price moves, and the platform cannot protect them
 from a later price fall. The fundraiser page shows the fiat goal under the sats goal
 (`goal-fiat-note`, labelled as moving with the price) and the donate modal shows the dollar value of
@@ -192,6 +193,7 @@ downstream agent through its secret manager, never through this repo or a browse
 | `site/webhook.php` | Payment webhook: updates fundraiser HTML, advances queue, writes profile, ledger |
 | `site/api/project-donations-api.php` | Coinos invoice creation |
 | `site/api/fundraiser-api.php` | Fundraiser data reader (parses comment-tags) |
+| `site/api/refresh-fx-rates.php` | CLI only: refresh the FX cache from cron; writes the file both APIs read |
 | `site/api/save-fundraiser.php` | Create/update fundraiser HTML + `config.json` |
 | `site/api/simple-profile.php` | Profile CRUD, role management, token-protected `recipients` roster, `my_donations` action |
 | `site/api/sponsorship-api.php` | Sponsorship groups (see Systems) |
@@ -334,6 +336,17 @@ Scripts live at `/root/scripts/` on RN1, logs in `/var/log/`. All bots post to t
 watermark, groups by user, one Telegram message per user, advances the watermark. 10-minute
 per-user cooldown guards against a double fire. Only top-level posts: replies live in `comments/`.
 Stdlib only (`urllib`, `json`, `glob`).
+
+`site/api/refresh-fx-rates.php` — CLI only, run every 30 minutes so the FX cache is always warm:
+
+```cron
+0,30 * * * * sudo -u www-data php /var/www/directsponsor.net/html/api/refresh-fx-rates.php >> /var/log/ds-fx-refresh.log 2>&1
+```
+
+It writes `userdata/fx-rates.json` in the same shape `getFxRates()` reads, and leaves the old file in
+place if either API fails (exit 1). Run it as `www-data`, or the file ends up root-owned. Without the
+job the site still works: `get` reads whatever is cached, and `action=price` fetches when the file is
+missing or over an hour old.
 
 ### Social media — deliberately not supported
 
