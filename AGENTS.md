@@ -340,13 +340,14 @@ Stdlib only (`urllib`, `json`, `glob`).
 `site/api/refresh-fx-rates.php` — CLI only, run every 30 minutes so the FX cache is always warm:
 
 ```cron
-0,30 * * * * sudo -u www-data php /var/www/directsponsor.net/html/api/refresh-fx-rates.php >> /var/log/ds-fx-refresh.log 2>&1
+0,30 * * * * /usr/sbin/runuser -u www-data -- php /var/www/directsponsor.net/html/api/refresh-fx-rates.php >> /var/log/ds-fx-refresh.log 2>&1
 ```
 
 It writes `userdata/fx-rates.json` in the same shape `getFxRates()` reads, and leaves the old file in
-place if either API fails (exit 1). Run it as `www-data`, or the file ends up root-owned. Without the
-job the site still works: `get` reads whatever is cached, and `action=price` fetches when the file is
-missing or over an hour old.
+place if either API fails (exit 1). Run it as `www-data` (`runuser`, in root's crontab), or the file
+ends up root-owned and Apache can no longer rewrite it. Without the job the site still works: `get`
+reads whatever is cached, and `action=price` fetches when the file is missing or over an hour old.
+Installed in root's crontab on RN1 2026-12-09.
 
 ### Social media — deliberately not supported
 
