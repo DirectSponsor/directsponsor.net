@@ -45,10 +45,16 @@
   only anonymous on the public page or also absent from the donor's profile,
   then implement and test the intended behavior before adding names to
   invoices. (Found 2026-12-01)
-- [ ] Stop logging full wallet config and API-key fragments from
-  `site/api/project-donations-api.php` and assess existing log exposure.
-  The local code logs these during invoice creation; do not repeat keys in
-  documentation or chat. (Found 2026-12-01)
+- [x] Stop logging full wallet config and API-key fragments from
+  `site/api/project-donations-api.php`. Done 2026-12-09: the config dump and both
+  key previews are gone; the log now records the project and username only.
+- [ ] Clear the keys already in `userdata/logs/project_payments.log`. The old code
+  wrote 237 full config dumps and 237 40-character key previews, covering 10
+  distinct Coinos keys, from 2026-03-21 to 2026-12-09. That log is 0644 on RN1 and
+  is copied by the six-hourly backup, so the keys must be treated as exposed:
+  purge the lines from the live log and from the backups, then rotate each
+  recipient's Coinos key. Decide whether to truncate the log or keep the
+  non-secret lines. (Found 2026-12-09)
 
 
 ## Evans update tool

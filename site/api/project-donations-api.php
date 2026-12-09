@@ -77,9 +77,9 @@ function createProjectInvoice($project_id, $amount, $donor_name = '', $message =
         return ['success' => false, 'error' => 'No recipient username provided — cannot create invoice'];
     }
     
-    // Load config (just API key)
+    // Load config (just API key). Never log the file or the key itself.
     $configContents = file_get_contents($configFile);
-    logProjectPayment("DEBUG: Config file contents: $configContents", 'DEBUG');
+    logProjectPayment("DEBUG: Loaded config for project $project_id (contents not logged)", 'DEBUG');
     
     $config = json_decode($configContents, true);
     if (!$config || !isset($config['recipient_wallet']['api_key'])) {
@@ -92,8 +92,6 @@ function createProjectInvoice($project_id, $amount, $donor_name = '', $message =
     }
     
     $recipient_api_key = $config['recipient_wallet']['api_key'];
-    $api_key_preview = substr($recipient_api_key, 0, 20) . '...' . substr($recipient_api_key, -20);
-    logProjectPayment("DEBUG: Loaded API key from config: $api_key_preview", 'DEBUG');
     
     // Extract project title from HTML
     $html = file_get_contents($htmlFile);
@@ -115,7 +113,7 @@ function createProjectInvoice($project_id, $amount, $donor_name = '', $message =
     
     $resolved_username = $config['recipient_wallet']['coinos_username'] ?? $foundUsername;
     logProjectPayment("DEBUG: Invoice username resolved to: $resolved_username (coinos_username in config: " . ($config['recipient_wallet']['coinos_username'] ?? 'NOT SET') . ", foundUsername: $foundUsername)", 'DEBUG');
-    logProjectPayment("DEBUG: About to call Coinos API with key preview: " . substr($recipient_api_key, 0, 20) . '...' . substr($recipient_api_key, -20), 'DEBUG');
+    logProjectPayment("DEBUG: Calling Coinos API for project $project_id (key not logged)", 'DEBUG');
     
     $curl = curl_init();
     curl_setopt_array($curl, [
