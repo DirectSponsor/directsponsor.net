@@ -234,7 +234,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 
 $action = $_GET['action'] ?? '';
 
-if ($action === 'list') {
+if ($action === 'price') {
+    // BTC/USD price only, for the donate modal's USD hint. Same 1-hour cache as the goals.
+    $rates = getFxRates();
+    echo json_encode([
+        'success' => true,
+        'btc_usd' => (float)($rates['btc_usd'] ?? 0),
+        'updated' => (int)($rates['updated'] ?? 0),
+    ]);
+
+} else if ($action === 'list') {
     // List all active projects (one per user - lowest numbered)
     try {
         $projects = [];
@@ -322,7 +331,12 @@ if ($action === 'list') {
         }
         
         $fundraiser = convertToFundraiserFormat($projectData);
-        
+
+        // BTC/USD comes with the fundraiser so the donate modal can show a dollar value
+        // without a second request. Cached for an hour, so this is free once warm.
+        $rates = getFxRates();
+        $fundraiser['btc_usd'] = (float)($rates['btc_usd'] ?? 0);
+
         echo json_encode([
             'success' => true,
             'fundraiser' => $fundraiser
@@ -372,7 +386,7 @@ if ($action === 'list') {
     http_response_code(400);
     echo json_encode([
         'success' => false,
-        'error' => 'Invalid action. Supported actions: list, get, user_projects'
+        'error' => 'Invalid action. Supported actions: list, get, user_projects, price'
     ]);
 }
 ?>

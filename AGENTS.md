@@ -146,8 +146,11 @@ If neither applies the fundraiser never completes on its own. Today `andytest2/0
 FX rates are cached in `userdata/fx-rates.json` for 1 hour (mempool.space + jsdelivr); a fresh
 cache means no external call. Advise recipients to withdraw and convert promptly — a fixed fiat
 goal is reached faster or slower in sats as the price moves, and the platform cannot protect them
-from a later price fall. The fundraiser page and tiles show sats only, so the recipient's fiat goal
-is not visible to donors.
+from a later price fall. The fundraiser page shows the fiat goal under the sats goal
+(`goal-fiat-note`, labelled as moving with the price) and the donate modal shows the dollar value of
+the chosen sats amount (`amount-usd-hint`); both read `btc_usd`, which `fundraiser-api.php` returns
+with `get` and from `action=price` (same 1-hour cache). The `fundraisers.html` tiles still show
+sats only.
 
 ### Profile file format
 

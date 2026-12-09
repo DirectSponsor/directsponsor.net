@@ -70,23 +70,18 @@
   existing files keep it and nothing reads it. No backfill — `evans/002`'s `8.014` stays as the
   dead seed it is. If a future funder needs a fiat figure, take the sats total and one stated rate
   for one stated date; do not store it as a running total.
-- [ ] Show the fiat goal to donors next to the sats goal, e.g. "Goal: 1,285,281 sats (≈ 12,500 GHS
-  at today's rate)". `fundraiser-api.php` already returns `goal_currency` and `goal_fiat_amount`, and
-  `goal_amount` is that fiat goal converted at the 1-hour cached rate, so the page needs no new
-  request: show the figure with a label that says the sats side moves. `fundraisers.html` tiles
-  show sats only too; decide whether they need the same note. Keep the sats number as the goal the
-  webhook checks against. (Added 2026-12-09)
+- [x] Show the fiat goal to donors next to the sats goal. Done 2026-12-09: `fundraiser.html` shows
+  `≈ 12,500 GHS at today's rate — the sats goal moves with the BTC price` under the progress bar and
+  `≈ 12,500 GHS target` in the donate box, from `goal_currency` / `goal_fiat_amount` in the existing
+  `get` response. The webhook still checks the sats number. `fundraisers.html` tiles are unchanged
+  and still show sats only — that decision is open. (Added 2026-12-09)
 
 ## Donation amount in USD
 
-- [ ] Show a USD value under the `custom-amount` field in the donate modal (it also has 1,000 /
-  5,000 / 10,000 / 50,000 preset buttons), updated as the donor types or picks a preset,
-  e.g. `1,000 sats ≈ $0.90`. USD only — no other currency conversion in the browser; most donors
-  have a rough idea of what a dollar buys, and a full converter is overkill. Price source: the page
-  already talks to `fundraiser-api.php`, which has `getFxRates()` with a 1-hour cache; the cheapest
-  route is to add `btc_usd` to its response rather than call mempool.space from the browser. Fetch
-  the price once when the modal opens, never per keystroke. Leave the field itself in sats.
-  (Added 2026-12-09)
+- [x] Show a USD value under the `custom-amount` field in the donate modal, updated as the donor
+  types or picks a preset. Done 2026-12-09: `1,000 sats ≈ $0.90`, USD only, from `btc_usd` on the
+  `get` response and refreshed once per modal open from the new `action=price`. Verified locally in
+  a browser (typing and the 50,000 preset). The field stays in sats. (Added 2026-12-09)
 
 ## Recipient guidance on conversion
 

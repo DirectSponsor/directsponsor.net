@@ -264,7 +264,7 @@ Key points to cover:
 - **For savings clubs (susu-style):** the pot accumulates week by week. The round's recipient should NOT touch the wallet until the fundraiser goal completes — then withdraw everything at once. Contributors are separate from the current recipient.
 - **For ongoing sponsorship recipients:** withdraw and convert regularly (e.g. each time a meaningful amount arrives). Don't hold sats speculatively.
 - The system tracks cumulative sats received; it doesn't track your wallet balance. Withdrawing does not reset your fundraiser progress.
-- Goal is shown as "X sats" only — the sat number is the fiat goal converted at the live BTC price, so it moves. Donors do not see the local-currency figure. Say so plainly in the guidance, and say that the platform records sats only.
+- Goal is shown as "X sats" with the local-currency goal under it ("≈ 12,500 GHS at today's rate — the sats goal moves with the BTC price"), and the donate modal shows the dollar value of the amount ("1,000 sats ≈ $0.90"). Sats stay the amount sent and the amount tracked; say so plainly in the guidance.
 
 ### Cleanup (once all old fundraisers complete)
 - ~~**`current-fiat-amount`**~~ — retired 2026-12-09. Decided to track sats only: no fiat amount is recorded at payment time, so no fiat tally can be accurate. The tag is gone from the new-fundraiser stub; existing files keep it, nothing reads it. See `AGENTS.md` → Data → Goals are fiat, sats are the rail.
