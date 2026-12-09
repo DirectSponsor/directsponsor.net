@@ -395,8 +395,10 @@ Ordered by damage. Each of these has cost a debugging session.
 10. **`nostr-sign.py` is pure Python BIP340.** stdlib only. Don't swap in a library without first
     confirming it exists on RN1.
 11. **`donor_name` falls back** to `donor_username`, then `Anonymous`.
-12. **RN1 SSH needs `IdentityFile ~/.ssh/id_rsa`** in its `~/.ssh/config` entry, and `id_rsa.pub`
-    in RN1's `authorized_keys`.
+12. **RN1 SSH uses the `hp3` key** — `IdentityFile ~/.ssh/hp3` in the `RN1` entry in `~/.ssh/config`,
+    with its public key in RN1's `authorized_keys`. `deploy.sh` sets `SSH_KEY_PATH="~/.ssh/hp3"` to
+    match. A wrong `-i` path only prints `Identity file ... not accessible` and the config key still
+    connects, so a deploy can succeed while showing that warning.
 13. **No global `ul` reset** (removed 2026-04-03). Lists that need markers stripped use
     `class="plain-list"`; WYSIWYG and post-body lists get explicit `list-style` in the stylesheet.
 
@@ -431,6 +433,12 @@ Ordered by damage. Each of these has cost a debugging session.
   `lnurl-zap-integration.md`.
 - **Nostr deeper integration** — cross-node identity, flagging, fraud prevention —
   `nostr-relay/nostr-integration.md`.
+- **Web of Trust network** — independent verifiers vouching for recipients across nodes. **Future
+  plan, not current state:** today one node checks each recipient, in person or through contacts we
+  know. Early ideas are in `../DIRECTSPONSOR_TRUST_SYSTEM.md` (outside this repo and not in git; its
+  trust scores, KYC-lite and sponsor dashboards conflict with the rules above, so treat it as a
+  sketch, not a plan). Site copy must not claim a network exists — pages say "personally checked by
+  the people who run this site".
 - **Auth server post-verification screen** — show all three sites.
 - **`delete-user.sh`** — add the clickforcharity.net cleanup step.
 - **GitHub push checks → Telegram** — per-push CI on org repos (free Actions), plan in
@@ -486,7 +494,7 @@ Superseded 2026-11-29. Nothing was dropped without saying where it went.
   `@DS_AuthBot` report at 03:00 Sunday, driven by `reconcile.py` / `reconcile-notify.sh`. Removed
   from pending.
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-09*
 
 ## Open
 

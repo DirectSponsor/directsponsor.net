@@ -3,6 +3,13 @@
 # Processes <!-- include start xxx --> and <!-- include end xxx --> tags
 # Clean, fast template system for SatoshiHost network sites
 
+# Keep the terminal window open when the run ends, so the output stays readable.
+# Runs on success and on failure (trap on EXIT). Set DS_NO_PAUSE=1 to skip it.
+# deploy.sh sets DS_NO_PAUSE=1, so only the outer script pauses.
+if [ -z "$DS_NO_PAUSE" ] && [ -t 0 ] && [ -t 1 ]; then
+    trap 'echo; read -rp "Press Enter to close this window..." _' EXIT
+fi
+
 echo "🔨 Building HTML files with includes..."
 
 # Directory handling - allow building in a subdirectory (e.g., site/)

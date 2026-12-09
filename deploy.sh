@@ -6,6 +6,12 @@
 
 set -e  # Exit on any error
 
+# Keep the terminal window open when the run ends, so the output stays readable.
+# Runs on success and on failure (trap on EXIT). Set DS_NO_PAUSE=1 to skip it.
+if [ -z "$DS_NO_PAUSE" ] && [ -t 0 ] && [ -t 1 ]; then
+    trap 'echo; read -rp "Press Enter to close this window..." _' EXIT
+fi
+
 # Always resolve paths relative to this script's location, not the caller's cwd
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -32,7 +38,7 @@ REMOTE_PATH="/var/www/directsponsor.net/html/"
 
 # SSH Configuration (optional - use if you have SSH config aliases)
 SSH_CONFIG_ALIAS="RN1"
-SSH_KEY_PATH="~/.ssh/id_rsa"  # Default key or update if specific
+SSH_KEY_PATH="~/.ssh/hp3"  # Must match IdentityFile for the RN1 entry in ~/.ssh/config
 
 # Deploy method
 DEPLOY_METHOD="scp"  # Uses rsync --checksum for transfer; "scp" here means SSH-based (not manual)
@@ -259,7 +265,7 @@ main() {
     # Step 1: Build the site
     echo -e "${BLUE}🔨 Building site with DS-CMS...${NC}"
     if [ -f "$SCRIPT_DIR/build.sh" ]; then
-        bash "$SCRIPT_DIR/build.sh" site
+        DS_NO_PAUSE=1 bash "$SCRIPT_DIR/build.sh" site
         echo -e "${GREEN}✅ Build completed${NC}"
     else
         echo -e "${YELLOW}⚠️  build.sh not found, skipping build step${NC}"
