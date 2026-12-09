@@ -19,16 +19,28 @@ function httpGet($url, $timeout = 5) {
     return false;
 }
 
-function getFxRates() {
+/** Read the FX cache file. Returns null when it is missing or unreadable. Never fetches. */
+function readFxCache() {
+    if (!file_exists(FX_CACHE_FILE)) return null;
+    $data = json_decode(@file_get_contents(FX_CACHE_FILE), true);
+    return is_array($data) ? $data : null;
+}
+
+/**
+ * FX rates, cached for one hour. With $allowFetch false this reads the cache only
+ * and never touches the network, so a page load cannot wait on the price APIs.
+ */
+function getFxRates($allowFetch = true) {
     static $mem = null;
     if ($mem !== null) return $mem;
-    $stale = null;
-    if (file_exists(FX_CACHE_FILE)) {
-        $stale = json_decode(file_get_contents(FX_CACHE_FILE), true);
-        if ($stale && isset($stale['updated']) && (time() - $stale['updated']) < FX_CACHE_TTL) {
-            $mem = $stale;
-            return $mem;
-        }
+    $stale = readFxCache();
+    if ($stale && isset($stale['updated']) && (time() - $stale['updated']) < FX_CACHE_TTL) {
+        $mem = $stale;
+        return $mem;
+    }
+    if (!$allowFetch) {
+        // No memo here: a later call in the same request must still be able to fetch.
+        return $stale ?: ['updated' => 0, 'btc_usd' => 0, 'usd_rates' => []];
     }
     // Fetch BTC/USD price
     $btcUsd = 0;
@@ -235,7 +247,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 $action = $_GET['action'] ?? '';
 
 if ($action === 'price') {
-    // BTC/USD price only, for the donate modal's USD hint. Same 1-hour cache as the goals.
+    // BTC/USD price only, for the donate modal's USD hint. Same 1-hour cache as the
+    // goals, and this is the request allowed to refresh it.
     $rates = getFxRates();
     echo json_encode([
         'success' => true,
@@ -332,10 +345,11 @@ if ($action === 'price') {
         
         $fundraiser = convertToFundraiserFormat($projectData);
 
-        // BTC/USD comes with the fundraiser so the donate modal can show a dollar value
-        // without a second request. Cached for an hour, so this is free once warm.
-        $rates = getFxRates();
-        $fundraiser['btc_usd'] = (float)($rates['btc_usd'] ?? 0);
+        // BTC/USD for the donate modal's dollar hint, from the cache only. A stale cache
+        // must not hold the page for up to ten seconds; the modal refreshes it with
+        // action=price when it opens. 0 means no hint until then.
+        $cachedFx = getFxRates(false);
+        $fundraiser['btc_usd'] = (float)($cachedFx['btc_usd'] ?? 0);
 
         echo json_encode([
             'success' => true,

@@ -149,8 +149,9 @@ goal is reached faster or slower in sats as the price moves, and the platform ca
 from a later price fall. The fundraiser page shows the fiat goal under the sats goal
 (`goal-fiat-note`, labelled as moving with the price) and the donate modal shows the dollar value of
 the chosen sats amount (`amount-usd-hint`); both read `btc_usd`, which `fundraiser-api.php` returns
-with `get` and from `action=price` (same 1-hour cache). The `fundraisers.html` tiles still show
-sats only.
+with `get` and from `action=price` (same 1-hour cache). `get` reads the cache only and never
+fetches, so a stale cache cannot hold the page; `btc_usd` is `0` until `action=price` refreshes it
+when the modal opens. The `fundraisers.html` tiles still show sats only.
 
 ### Profile file format
 
