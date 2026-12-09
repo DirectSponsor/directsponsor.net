@@ -73,8 +73,10 @@
 - [x] Show the fiat goal to donors next to the sats goal. Done 2026-12-09: `fundraiser.html` shows
   `≈ 12,500 GHS at today's rate — the sats goal moves with the BTC price` under the progress bar and
   `≈ 12,500 GHS target` in the donate box, from `goal_currency` / `goal_fiat_amount` in the existing
-  `get` response. The webhook still checks the sats number. `fundraisers.html` tiles are unchanged
-  and still show sats only — that decision is open. (Added 2026-12-09)
+  `get` response. The webhook still checks the sats number. `fundraisers.html` tiles still show sats
+  only — decided 2026-12-09: no fiat on the tiles. A tile already reads "x / y sats (z%)", and a
+  fiat figure would make it look like an equation. `action=list` carries no price either, so fiat
+  there would need a fetch or a change to the listing. (Added 2026-12-09, decided 2026-12-09)
 
 ## Donation amount in USD
 

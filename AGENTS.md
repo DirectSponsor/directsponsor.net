@@ -153,7 +153,8 @@ the chosen sats amount in a greyed "approx" field (`custom-amount-usd`), which a
 field when the donor types dollars (rounded up). Both read `btc_usd`, which `fundraiser-api.php` returns
 with `get` and from `action=price` (same 1-hour cache). `get` reads the cache only and never
 fetches, so a stale cache cannot hold the page; `btc_usd` is `0` until `action=price` refreshes it
-when the modal opens. The `fundraisers.html` tiles still show sats only.
+when the modal opens. The `fundraisers.html` tiles show sats only, on purpose: a tile already gives
+raised, goal and percent, and `action=list` carries no price.
 
 ### Profile file format
 
