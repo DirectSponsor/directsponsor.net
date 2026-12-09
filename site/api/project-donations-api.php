@@ -33,14 +33,32 @@ if (file_exists(__DIR__ . '/../scripts/transaction-logger.php')) {
     @include_once __DIR__ . '/../scripts/transaction-logger.php';
 }
 
+// The payment log keeps one rotated file and drops DEBUG unless the flag file
+// exists: `touch userdata/logs/payment-debug.on` turns DEBUG on, `rm` turns it off.
+define('PAYMENT_LOG_MAX_BYTES', 1048576);
+define('PAYMENT_LOG_DEBUG_FLAG', LOGS_DIR . '/payment-debug.on');
+
 function logProjectPayment($message, $level = 'INFO') {
-    $timestamp = date('Y-m-d H:i:s');
+    if ($level === 'DEBUG' && !file_exists(PAYMENT_LOG_DEBUG_FLAG)) {
+        return;
+    }
+
     $logDir = LOGS_DIR;
     if (!is_dir($logDir)) {
         mkdir($logDir, 0755, true);
     }
-    file_put_contents($logDir . '/project_payments.log', 
-        "[$timestamp] [$level] $message\n", FILE_APPEND | LOCK_EX);
+
+    $logFile = $logDir . '/project_payments.log';
+
+    // Rotate at 1MB and keep one older file, so the pair stays near 2MB.
+    // rename() replaces the previous rotation and is safe to lose a race on.
+    clearstatcache(true, $logFile);
+    if (is_file($logFile) && filesize($logFile) > PAYMENT_LOG_MAX_BYTES) {
+        @rename($logFile, $logFile . '.1');
+    }
+
+    file_put_contents($logFile,
+        '[' . date('Y-m-d H:i:s') . "] [$level] $message\n", FILE_APPEND | LOCK_EX);
 }
 
 function createProjectInvoice($project_id, $amount, $donor_name = '', $message = '', $donor_username = null, $recipient_username = null, $donor_user_id = null) {
@@ -134,7 +152,7 @@ function createProjectInvoice($project_id, $amount, $donor_name = '', $message =
     $curl_error = curl_error($curl);
     curl_close($curl);
     
-    logProjectPayment("DEBUG: Coinos API response (HTTP $http_code): $response", 'DEBUG');
+    logProjectPayment("DEBUG: Coinos API response (HTTP $http_code), " . strlen($response) . ' bytes', 'DEBUG');
     
     if ($curl_error) {
         logProjectPayment("Coinos API curl error: $curl_error", 'ERROR');

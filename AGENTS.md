@@ -406,6 +406,11 @@ Ordered by damage. Each of these has cost a debugging session.
     rule to ask first. Keep each change in its own commit, match the message style in the log,
     and say in the final message what was committed and pushed. Still avoid `deploy.sh --auto`
     when the worktree holds unrelated changes, because it commits the whole worktree.
+15. **The payment log rotates itself and DEBUG is off by default.** `logProjectPayment()` in
+    `project-donations-api.php` drops `DEBUG` lines unless `userdata/logs/payment-debug.on` exists,
+    and rolls `project_payments.log` to `.1` at 1MB, keeping one older file. Switch DEBUG on with
+    `ssh RN1 "touch /var/www/directsponsor.net/userdata/logs/payment-debug.on"`, then remove it;
+    left on, the file grows by a block per donation. Never log a Coinos key or the config file.
 
 ## Styling
 
