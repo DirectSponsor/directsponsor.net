@@ -48,14 +48,17 @@
 - [x] Stop logging full wallet config and API-key fragments from
   `site/api/project-donations-api.php`. Done 2026-12-09: the config dump and both
   key previews are gone; the log now records the project and username only.
-- [ ] Clear the keys already in `userdata/logs/project_payments.log` when
-  convenient. The old code wrote 237 full config dumps and 237 40-character key
-  previews, covering 10 distinct Coinos keys, from 2026-03-21 to 2026-12-09. The
-  log is 0644 on RN1 and goes into the six-hourly backup. Andy confirmed the keys
-  are read-only, so nobody can move funds with them. The log also shows 214
-  successful invoice creations, so a key can still open invoices and read the
-  wallet's balance and history. Treat this as a privacy leak, not a loss risk.
-  No rotation needed.
+- [x] Clear the key material from `userdata/logs/project_payments.log`. Done
+  2026-12-09: 711 lines dropped (237 full config dumps, 474 key previews),
+  3954 → 3243 lines, no `eyJ` left, owner and mode unchanged. The old code wrote
+  these from 2026-03-21 to 2026-12-09 and covered 10 distinct Coinos keys. Andy
+  confirmed the keys are read-only and the wallets are public, so no rotation.
+- [ ] Decide about the copies in the six-hourly backups. 120 archives on
+  `backup-server` and 120 on `backup-server-2`, 2026-11-09 to now, 1.3G per host;
+  every one still holds the old log. They age out after 30 days, so the last
+  key-bearing archive goes around 2027-01-08. Rewriting them means unpacking and
+  rebuilding each nested tarball, which risks the backups themselves. Do that
+  only if the keys are ever found to be writable. (Found 2026-12-09)
 
 
 ## Evans update tool
