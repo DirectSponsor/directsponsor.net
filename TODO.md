@@ -51,6 +51,17 @@
   documentation or chat. (Found 2026-12-01)
 
 
+## Evans update tool
+
+- [ ] Give Evans a way to post his own updates and raise the tree count on
+  `site/evans-project.html` himself. Today the tree figures are hardcoded in the
+  page and in its meta description, and the sponsorship bar is a fixed width, so
+  every change needs an edit plus a deploy. Agree the posting method with him
+  first; he has no tooling for it yet. Likely shape: keep the numbers in comment
+  tags like a fundraiser file, let him update them through a small form, and set
+  the progress bar width from the same value. (Added 2026-12-09)
+
+
 Worthwhile soon:
 
 Lightning explainer / donor onboarding page (how-to-donate.html) — already well-specced in PROGRESS.md: why Lightning, why not bank transfers, how to get started via Coinos + litebits/satsman + Mt Pelerin
@@ -69,4 +80,4 @@ lightningminer
 + 18%
 32133
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-09*
