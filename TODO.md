@@ -63,13 +63,21 @@
 
 ## Goal tracking
 
-- [ ] Decide the fate of `current-fiat-amount`. `save-fundraiser.php` writes it as `0` in a new
-  stub, nothing updates it, and nothing reads it; the goal check uses `current-amount` against the
-  fiat goal converted at the live rate. The fiat-locked total the tag was meant to hold cannot be
-  rebuilt from the donation history, and the seed in `evans/002` is wrong (8.014 USD against
-  319,009 sats received). Either build the tally, starting with a backfill agreed per fundraiser,
-  or drop the tag from the stub and the file format. (Found 2026-12-09)
+- [x] Decide the fate of `current-fiat-amount`. Decided 2026-12-09: **sats only**. A fiat amount is
+  true only at the moment of payment, and nothing records the BTC price at that moment, so a fiat
+  tally would be an approximation dressed up as accounting. The platform records sats; the
+  recipient converts to local currency promptly. `save-fundraiser.php` no longer writes the tag;
+  existing files keep it and nothing reads it. No backfill — `evans/002`'s `8.014` stays as the
+  dead seed it is. If a future funder needs a fiat figure, take the sats total and one stated rate
+  for one stated date; do not store it as a running total.
 
+
+## Recipient guidance on conversion
+
+- [ ] Nothing tells recipients on the site to convert sats to local currency promptly. The advice
+  lives in `AGENTS.md` and in the planned guidance page in `PROGRESS.md`, and donor-facing
+  `how-to-donate.html` says recipients "can convert to local currency if needed" with a TODO. The
+  sats-only model depends on prompt conversion, so this copy matters. (Found 2026-12-09)
 
 ## Evans update tool
 

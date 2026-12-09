@@ -104,7 +104,6 @@ All project data lives in HTML comment tags:
 <!-- goal-fiat-amount -->12500<!-- end goal-fiat-amount -->
 <!-- target-amount -->1285281<!-- end target-amount -->
 <!-- current-amount -->0<!-- end current-amount -->
-<!-- current-fiat-amount -->0<!-- end current-fiat-amount -->
 <!-- status -->active<!-- end status -->
 <!-- location -->Ghana<!-- end location -->
 <!-- website-url --><!-- end website-url -->
@@ -124,10 +123,13 @@ donations never appear on the page.
   completion when a fiat goal exists.
 - **`current-amount`** — cumulative sats received. The webhook writes it with thousands commas
   (`number_format`), e.g. `319,009`, and every reader strips the commas before `intval()`.
-- **`current-fiat-amount`** — written as `0` in a new stub by `save-fundraiser.php` and never
-  updated after that. **No code reads it.** It was meant to hold cumulative fiat locked at each
-  donation's rate, but that was never built (see Archive). `evans/002` carries `8.014` from a
-  manual seed; it means nothing and nothing acts on it.
+- **No fiat tally — sats only.** Nothing records the BTC price at the time of a payment: pending
+  records, `transaction-ledger.json` and `donations_made` hold `amount_sats` only. So the platform
+  cannot build a fiat total afterwards, and it does not try. A fiat amount is true only at the
+  moment of payment; converting the fiat goal at the live rate is the one place fiat is used.
+- **`current-fiat-amount`** — **retired 2026-12-09.** The stub wrote it as `0` and no code ever read
+  it (see Archive). `save-fundraiser.php` no longer writes it; existing files keep the tag and it
+  means nothing. `evans/002` carries `8.014` from a manual seed. Do not add code that reads it.
 
 Completion in `webhook.php` has two branches, checked in this order:
 
@@ -143,7 +145,9 @@ If neither applies the fundraiser never completes on its own. Today `andytest2/0
 
 FX rates are cached in `userdata/fx-rates.json` for 1 hour (mempool.space + jsdelivr); a fresh
 cache means no external call. Advise recipients to withdraw and convert promptly — a fixed fiat
-goal is reached faster or slower in sats as the price moves.
+goal is reached faster or slower in sats as the price moves, and the platform cannot protect them
+from a later price fall. The fundraiser page and tiles show sats only, so the recipient's fiat goal
+is not visible to donors.
 
 ### Profile file format
 
