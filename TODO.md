@@ -53,12 +53,12 @@
   3954 → 3243 lines, no `eyJ` left, owner and mode unchanged. The old code wrote
   these from 2026-03-21 to 2026-12-09 and covered 10 distinct Coinos keys. Andy
   confirmed the keys are read-only and the wallets are public, so no rotation.
-- [ ] Decide about the copies in the six-hourly backups. 120 archives on
-  `backup-server` and 120 on `backup-server-2`, 2026-11-09 to now, 1.3G per host;
-  every one still holds the old log. They age out after 30 days, so the last
+- [x] Copies in the six-hourly backups. Decided 2026-12-09 to leave them. 120
+  archives on `backup-server` and 120 on `backup-server-2`, 2026-11-09 to now,
+  1.3G per host, still hold the old log; they age out after 30 days, so the last
   key-bearing archive goes around 2027-01-08. Rewriting them means unpacking and
-  rebuilding each nested tarball, which risks the backups themselves. Do that
-  only if the keys are ever found to be writable. (Found 2026-12-09)
+  rebuilding each nested tarball, which risks the backups themselves. Revisit
+  only if the Coinos keys turn out to be writable. (Found 2026-12-09)
 
 
 ## Evans update tool
