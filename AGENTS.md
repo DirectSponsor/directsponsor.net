@@ -341,8 +341,14 @@ Stdlib only (`urllib`, `json`, `glob`).
 `site/api/refresh-fx-rates.php` — CLI only, run every 30 minutes so the FX cache is always warm:
 
 ```cron
-0,30 * * * * /usr/sbin/runuser -u www-data -- php /var/www/directsponsor.net/html/api/refresh-fx-rates.php >> /var/log/ds-fx-refresh.log 2>&1
+7,37 * * * * /usr/sbin/runuser -u www-data -- php /var/www/directsponsor.net/html/api/refresh-fx-rates.php >> /var/log/ds-fx-refresh.log 2>&1
 ```
+
+Runs off the top of the hour: at minute 0 its `rename()` of `userdata/fx-rates.json` collided with
+the 6-hourly backup tar and made it exit 1 ("file changed as we read it"), which aborted the whole
+backup (2026-12-09). The backup script now treats tar exit 1 as a warning and continues, so any
+`userdata` writer during a backup is safe — but keeping the schedule clear of minute 0 stops the
+guaranteed four warnings a day.
 
 It writes `userdata/fx-rates.json` in the same shape `getFxRates()` reads, and leaves the old file in
 place if either API fails (exit 1). Run it as `www-data` (`runuser`, in root's crontab), or the file

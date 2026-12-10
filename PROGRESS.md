@@ -1,5 +1,17 @@
 # DirectSponsor — Progress Notes
-_Last updated: 2026-12-06_
+_Last updated: 2026-12-10_
+
+## Backup failure from FX cron collision — fixed 2026-12-10
+
+Telegram alert 2026-12-09 18:00 PST: "RN1 Backup FAILED — userdata tar failed". Cause: the new
+FX refresh cron ran at `0,30`, so at minute 0 its `rename()` of `userdata/fx-rates.json` changed
+the `userdata/` directory mtime while the 6-hourly backup's `tar` was mid-scan → `tar: userdata:
+file changed as we read it` (exit 1) → the script aborted the whole run; nothing was transferred.
+Disk was fine (62%). Fix, both live on RN1: FX cron moved to `7,37` (clear of the minute-0 backup
+and the hourly `notify-new-posts.py`), and `/root/backup-rn1-directsponsor.sh` now treats tar
+exit 1 as `[WARN]` and continues — any `userdata` write during a backup no longer loses the
+archive. Pre-change copy kept at `/root/backup-rn1-directsponsor.sh.orig-20261210`. A manual run
+after the fix completed `servarica1=OK dr4=OK`, backfilling the missed 18:00 backup.
 
 ## Profile identity repair — deployed 2026-12-06
 

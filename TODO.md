@@ -91,10 +91,12 @@
 ## Warm FX cache from cron
 
 - [x] Install the 30-minute FX refresh job on RN1. Done 2026-12-09: root's crontab runs
-  `0,30 * * * * /usr/sbin/runuser -u www-data -- php /var/www/directsponsor.net/html/api/refresh-fx-rates.php >> /var/log/ds-fx-refresh.log 2>&1`.
+  `7,37 * * * * /usr/sbin/runuser -u www-data -- php /var/www/directsponsor.net/html/api/refresh-fx-rates.php >> /var/log/ds-fx-refresh.log 2>&1`.
   A manual run wrote `userdata/fx-rates.json` and kept it `www-data` owned. Andy chose 30 minutes
   over 15: both are far inside the fair-use limits, and the fiat table only changes daily.
-  (Added 2026-12-09)
+  Moved from `0,30` to `7,37` on 2026-12-10: at minute 0 the rename collided with the 6-hourly
+  backup tar and aborted the backup (tar exit 1, "file changed as we read it"). The backup script
+  now treats tar exit 1 as a warning rather than a failure. (Added 2026-12-09)
 
 ## Recipient guidance on conversion
 

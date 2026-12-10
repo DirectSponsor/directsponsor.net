@@ -3,7 +3,9 @@
  * Refresh the shared FX cache from the two price APIs.
  *
  * Run from cron on RN1, every 30 minutes, as the user Apache writes as:
- *   0,30 * * * * sudo -u www-data php /var/www/directsponsor.net/html/api/refresh-fx-rates.php >> /var/log/ds-fx-refresh.log 2>&1
+ *   7,37 * * * * /usr/sbin/runuser -u www-data -- php /var/www/directsponsor.net/html/api/refresh-fx-rates.php >> /var/log/ds-fx-refresh.log 2>&1
+ * (Off the top of the hour so its rename() does not collide with the 6-hourly
+ * userdata backup tar at minute 0.)
  *
  * fundraiser-api.php and webhook.php read the file this writes. They still
  * fetch for themselves when it is missing or more than an hour old, so a
