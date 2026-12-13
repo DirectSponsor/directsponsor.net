@@ -328,7 +328,7 @@ Scripts live at `/root/scripts/` on RN1, logs in `/var/log/`. All bots post to t
 
 | Bot | Credentials on RN1 | Purpose |
 |---|---|---|
-| `@DS_AuthBot` | token in `reconcile-notify.sh` | Weekly reconciliation report, Sunday 03:00 |
+| `@DS_AuthBot` | `/root/.telegram-ds-reconcile` | Weekly reconciliation report, Sunday 03:00 (`reconcile-notify.sh` → `reconcile.py`) |
 | `@DSSitesCheckBot` | `/root/.telegram-sites-check` | New directsponsor.net posts, hourly |
 | backup alerts | `/root/.telegram-backup-alerts` on **es3-auth** | Backups |
 

@@ -14,6 +14,13 @@ Fix: `webhook.php` uses one `$confirmedAt` for both and now writes `donation_id`
 entry. `reconcile.py` matches on `donation_id` when both sides have it, otherwise on project and
 amount with timestamps within 5 seconds. Run read-only against live RN1 data: zero discrepancies.
 
+Deployed 2026-12-13: `reconcile.py` installed at `/root/scripts/` (previous copy
+`/root/scripts/reconcile.py.bak-2026-12-13`) and passes all checks on live data. `webhook.php`
+went out via the `deploy.sh` rsync; a dry run first showed it was the only changed file, with no
+deletions. Previous copy `/root/webhook.php.bak-2026-12-13`. Live `php -l` clean, SHA-256
+matches the repo, site pages 200, webhook still answers GET with 405. The first real donation
+will confirm the shared timestamp and `donation_id` in the profile entry.
+
 ## Backup failure from FX cron collision — fixed 2026-12-10
 
 Telegram alert 2026-12-09 18:00 PST: "RN1 Backup FAILED — userdata tar failed". Cause: the new
