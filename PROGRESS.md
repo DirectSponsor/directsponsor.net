@@ -1,5 +1,18 @@
 # DirectSponsor — Progress Notes
-_Last updated: 2026-12-10_
+_Last updated: 2026-12-13_
+
+## Reconciliation false positive from a one-second timestamp gap — fixed 2026-12-13
+
+Telegram alert 2026-12-13 03:00: "Missing from donor profiles: 1, Missing from ledger: 1".
+Both were the same donation (MultiMayhem → kelvin/008, 25,000 sats, one ledger entry for its
+payment hash). `webhook.php` stamped the ledger at 19:53:30 and the profile copy with a second
+`date()` call at 19:53:31; the donor-profile lookup in between ticked the clock over.
+`reconcile.py` matched on the exact timestamp, so it reported each side missing from the other.
+Nothing was lost: HTML, ledger and profile were all correct.
+
+Fix: `webhook.php` uses one `$confirmedAt` for both and now writes `donation_id` into the profile
+entry. `reconcile.py` matches on `donation_id` when both sides have it, otherwise on project and
+amount with timestamps within 5 seconds. Run read-only against live RN1 data: zero discrepancies.
 
 ## Backup failure from FX cron collision — fixed 2026-12-10
 

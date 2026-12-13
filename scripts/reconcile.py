@@ -19,12 +19,17 @@ import glob
 import os
 import re
 from collections import defaultdict
+from datetime import datetime
 
 USERDATA    = '/var/www/directsponsor.net/userdata'
 LEDGER_FILE = os.path.join(USERDATA, 'data/transaction-ledger.json')
 PROFILES_DIR = os.path.join(USERDATA, 'profiles')
 PROJECTS_DIR = os.path.join(USERDATA, 'projects')
 WEBHOOK_LOG  = os.path.join(USERDATA, 'logs/webhook.log')
+
+# The ledger and the profile copy were stamped by separate date() calls until
+# 2026-12-13, so the same donation can differ by a second or two.
+TIMESTAMP_SLACK_SECONDS = 5
 
 # Usernames to skip in HTML/profile checks (test accounts whose project files
 # may have been cleaned up but whose ledger entries remain).
@@ -62,6 +67,30 @@ def profile_key(entry):
         entry.get('project_id', ''),
         str(entry.get('amount_sats', '')),
     )
+
+
+def _ts(value):
+    try:
+        return datetime.strptime(value or '', '%Y-%m-%d %H:%M:%S')
+    except ValueError:
+        return None
+
+
+def same_donation(ledger_entry, profile_entry):
+    """True when a profile donations_made entry records this ledger entry.
+
+    donation_id decides when both sides carry it (profile entries since 2026-12-13).
+    Otherwise project and amount must match, with timestamps within the slack.
+    """
+    lid, pid = ledger_entry.get('donation_id'), profile_entry.get('donation_id')
+    if lid and pid:
+        return lid == pid
+    if ledger_key(ledger_entry)[1:] != profile_key(profile_entry)[1:]:
+        return False
+    a, b = _ts(ledger_entry.get('timestamp')), _ts(profile_entry.get('timestamp'))
+    if a is None or b is None:
+        return ledger_entry.get('timestamp') == profile_entry.get('timestamp')
+    return abs((a - b).total_seconds()) <= TIMESTAMP_SLACK_SECONDS
 
 
 def find_profile_file(username, user_id=None):
@@ -179,9 +208,7 @@ for username, txns in sorted(by_donor.items()):
                 'reason': 'profile file unreadable/invalid JSON',
             })
             continue
-        profile_keys = [profile_key(d) for d in profile_data.get('donations_made', [])]
-        k = ledger_key(t)
-        if k not in profile_keys:
+        if not any(same_donation(t, d) for d in profile_data.get('donations_made', [])):
             missing_from_profile.append({
                 'username': username,
                 'entry': t,
@@ -235,7 +262,6 @@ else:
 
 section('CHECK 2: Profile donations_made entries missing from ledger')
 
-ledger_keys_set = set(ledger_key(t) for t in project_txns)
 missing_from_ledger = []
 
 all_profiles = glob.glob(os.path.join(PROFILES_DIR, '*.txt'))
@@ -245,8 +271,7 @@ for ppath in sorted(all_profiles):
         continue
     username = pdata.get('username', os.path.basename(ppath))
     for d in pdata.get('donations_made', []):
-        k = profile_key(d)
-        if k not in ledger_keys_set:
+        if not any(same_donation(t, d) for t in project_txns):
             missing_from_ledger.append({
                 'username': username,
                 'entry': d,

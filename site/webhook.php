@@ -591,8 +591,11 @@ function processProjectDonation($donation, $foundIndex, $webhookData) {
     saveJsonData(PROJECT_DONATIONS_DIR . '/pending.json', $projectPending);
     
     // Log to transaction ledger (append-only record)
+    // One timestamp for the ledger and the donor profile: reconcile.py matches them on it,
+    // and a separate date() call can tick over during the auth lookup (2026-12-06).
+    $confirmedAt = date('Y-m-d H:i:s');
     $ledgerEntry = [
-        'timestamp' => date('Y-m-d H:i:s'),
+        'timestamp' => $confirmedAt,
         'type' => 'project_donation',
         'project_id' => $donation['project_id'],
         'donation_id' => $donation['donation_id'],
@@ -621,7 +624,8 @@ function processProjectDonation($donation, $foundIndex, $webhookData) {
             $profileData = json_decode(file_get_contents($profileFile), true) ?: [];
             if (!isset($profileData['donations_made'])) $profileData['donations_made'] = [];
             $profileData['donations_made'][] = [
-                'timestamp'    => date('Y-m-d H:i:s'),
+                'timestamp'    => $confirmedAt,
+                'donation_id'  => $donation['donation_id'],
                 'project_id'   => $donation['project_id'],
                 'recipient'    => $projectInfo['username'] ?? null,
                 'amount_sats'  => $amountSats,
