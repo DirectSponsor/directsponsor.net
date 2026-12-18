@@ -446,6 +446,8 @@ function processJwtFromUrl() {
 
 // Notification system functions
 async function loadNotifications() {
+    // TEMPORARILY DISABLED 2026-12-18: chat/inbox is parked off DirectSponsor while roflfaucet.com moves. Remove this return to restore.
+    return;
     const combinedUserId = getCombinedUserId();
     if (!combinedUserId || combinedUserId === 'guest') return;
     
@@ -463,6 +465,8 @@ async function loadNotifications() {
 }
 
 function updateNotificationUI(unreadCount, notifications) {
+    // TEMPORARILY DISABLED 2026-12-18: chat/inbox is parked off DirectSponsor while roflfaucet.com moves. Remove this return to restore.
+    return;
     // Update user menu button to show notification indicator
     const userMenuButton = document.getElementById('user-menu-button');
     const username = getValidUsername();
@@ -509,6 +513,8 @@ function updateNotificationUI(unreadCount, notifications) {
 }
 
 function openNotifications() {
+    // TEMPORARILY DISABLED 2026-12-18: chat/inbox is parked off DirectSponsor while roflfaucet.com moves. Remove this return to restore.
+    return;
     // Open chat page with inbox tab active
     window.location.href = 'chat.html#inbox';
 }

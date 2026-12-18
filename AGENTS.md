@@ -311,15 +311,27 @@ non-responsive actives are replaced because the structure requires it, not as a 
 
 ### Community chat
 
-DS embeds the roflfaucet community chat as a floating panel on every page — an iframe at
-`https://roflfaucet.com/chat-widget-frame.php`, not a separate chat system. Full docs:
-`../roflfaucet/docs/chat-system.md`.
+Status (18 Dec 2026): the chat code has been copied from roflfaucet into this repo and deployed,
+but the floating chat widget is **temporarily disabled** on every page while roflfaucet.com moves.
+No chat data is in DS `userdata/` yet. Moving plan, backups, and remaining steps:
+`../faucetlpay-faucet/CHAT-MOVE-PLAN.md`.
 
-- Panel HTML + JS: `site/cms/includes/social-layout-end.incl` (read-only, see Rules)
+- Panel HTML + JS: `site/cms/includes/social-layout-end.incl` (read-only, see Rules). The whole
+  widget block is wrapped in one HTML comment starting `TEMPORARILY DISABLED 2026-12-18`; remove
+  the outer comment, rebuild, and deploy to restore it.
+- Live chat files: `/chat.html`, `/chat-widget-frame.php`, `/chat/chat.js`, `/chat/chat-widget.css`,
+  `/api/simple-chat.php`, `/api/simple-notifications.php`. Data path on DS:
+  `/var/www/directsponsor.net/userdata/{chat,inbox}` (not created yet).
 - Styles: the `.chat-float-*` block in `directsponsor-compact.css`
 - Auth: the DS JWT is passed as a URL param; the frame fakes `window.unifiedBalance` so the widget
-  sees a logged-in user
+  sees a logged-in user. Cross-origin embeds (e.g. clickforcharity.net) need the frame to expose
+  the JWT to `chat/chat.js` (e.g. `window.DS_CHAT_JWT`) before they can load user profiles.
 - The iframe `src` is set lazily by JS, when the panel is opened
+- The user-menu Inbox link and notification UI are also temporarily disabled in
+  `site/scripts/site-utils.js` (early `return` lines marked `TEMPORARILY DISABLED 2026-12-18`
+  in `loadNotifications`, `updateNotificationUI` and `openNotifications`). Remove those returns to restore.
+- Bots are currently stopped on the Orange Pi; update their URLs to
+  `https://directsponsor.net/api/simple-chat.php` before starting them.
 
 ### Cron and notifications
 
