@@ -1305,3 +1305,16 @@ ul li {
 .amount-usd-wrap input.amount-usd-input:disabled {
     opacity: 0.6;
 }
+
+/* Community chat page */
+.ds-chat-embed {
+    width: 100%;
+    max-width: 56.25em;
+    height: 70vh;
+    min-height: 30em;
+    margin: 1em auto 2em;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 0.75em;
+    overflow: hidden;
+}

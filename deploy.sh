@@ -289,6 +289,8 @@ main() {
         --include='scripts/**' \
         --include='api/' \
         --include='api/**' \
+        --include='chat/' \
+        --include='chat/**' \
         --include='images/' \
         --include='images/**' \
         --include='assets/' \

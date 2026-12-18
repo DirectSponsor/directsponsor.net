@@ -1,0 +1,357 @@
+<!-- DS-CMS Built File - Edit source files in includes/ folder -->
+
+<!-- 🏷️ BBEdit-style parameters - EDIT THESE for your new page: -->
+<!-- #TITLE#="Community Chat - DirectSponsor" -->
+<!-- #DESC#="Join the DirectSponsor community chat. Talk with other members, tip coins and join the hourly rain." -->
+<!-- #KEYWORDS#="directsponsor chat, community chat, peer-to-peer charity chat" -->
+
+<!-- include start doctype-head.incl -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>(function(){var t=localStorage.getItem('ds-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');})()</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Chat - DirectSponsor</title>
+    <meta name="description" content="Join the DirectSponsor community chat. Talk with other members, tip coins and join the hourly rain.">
+    <meta name="keywords" content="directsponsor chat, community chat, peer-to-peer charity chat">
+    
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://directsponsor.net">
+    <meta property="og:title" content="Community Chat - DirectSponsor">
+    <meta property="og:description" content="Join the DirectSponsor community chat. Talk with other members, tip coins and join the hourly rain.">
+    <meta property="og:image" content="https://directsponsor.net/images/og/og-home.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://directsponsor.net/images/og/og-home.png">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐫</text></svg>">
+    
+    <!-- Main Styles (New Compact Social Layout) -->
+    <link rel="preload" href="styles/directsponsor-v2.css" as="style">
+    <link rel="stylesheet" href="styles/directsponsor-v2.css">
+    
+    <!-- Optional: Add analytics, fonts, or other scripts here -->
+    <script>
+    (function() {
+        var hashParams = new URLSearchParams(window.location.hash.slice(1));
+        var jwt = hashParams.get('jwt');
+        if (jwt) {
+            sessionStorage.setItem('jwt', jwt);
+            // Strip the #jwt= fragment from the URL bar so it doesn't stay in history
+            window.history.replaceState({}, '', window.location.pathname + window.location.search);
+        }
+        // Purge any stored JWT that has expired so pages show "login required"
+        // rather than silently failing on server-side verification.
+        var stored = sessionStorage.getItem('jwt') || localStorage.getItem('jwt');
+        if (stored) {
+            try {
+                var exp = JSON.parse(atob(stored.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).exp;
+                if (exp && exp < Math.floor(Date.now() / 1000)) {
+                    sessionStorage.removeItem('jwt');
+                    localStorage.removeItem('jwt');
+                }
+            } catch(e) {}
+        }
+    })();
+    </script>
+</head>
+<body>
+
+<!-- BETa RIBBON -->
+<div class="corner-ribbon top-left sticky red shadow">BETA</div>
+<!-- include end doctype-head.incl -->
+
+<!-- include start social-layout-start.incl -->
+<script>
+if (window.location.protocol === 'http:' && window.location.hostname !== 'localhost' && !sessionStorage.getItem('http-warn-dismissed')) {
+    document.write('<div id="http-warn" style="background:#fffbe6;border-bottom:1px solid #e6c800;padding:0.5em 1em;font-size:0.85em;text-align:center;">⚠️ You are on an unencrypted connection. Some features (like copying invoices) require HTTPS. <a href="' + window.location.href.replace(/^http:/,'https:') + '">Switch to HTTPS →</a> <button onclick="sessionStorage.setItem(\'http-warn-dismissed\',\'1\');document.getElementById(\'http-warn\').style.display=\'none\';" style="margin-left:1em;background:none;border:none;cursor:pointer;font-size:1em;" aria-label="Dismiss">✕</button></div>');
+}
+</script>
+<header class="site-header">
+    <div class="header-content">
+        <div class="logo">
+            <a href="index.html">💎 DirectSponsor</a>
+            <span class="tagline">Peer-to-Peer Charity</span>
+        </div>
+        <nav class="main-nav">
+            <a href="fundraisers.html">Fundraisers</a>
+            <a href="sponsorships.html">Sponsorships</a>
+            <a href="posts.html">Posts</a>
+            <a href="about.html">About</a>
+            <button id="theme-toggle" onclick="dsToggleTheme()" title="Toggle dark mode" style="background:none;border:none;cursor:pointer;padding:0.25em 0.4em;font-size:1em;color:var(--link);margin-left:0.25em;vertical-align:middle;">🌙</button>
+            <div class="nav-user-menu" id="nav-user-menu" style="display:none;position:relative;">
+                <a href="#" id="nav-username-btn" onclick="toggleUserMenu(event)">👤 <span id="nav-username-label">Account</span> ▾</a>
+                <div id="nav-user-dropdown" style="display:none;position:absolute;right:0;top:100%;background:var(--bg-card);border:1px solid var(--border);border-radius:0.3em;min-width:130px;box-shadow:0 2px 8px rgba(0,0,0,0.12);z-index:999;">
+                    <a href="profile.html" id="nav-profile-link" style="display:block;padding:0.5em 1em;color:var(--text);text-decoration:none;font-size:0.9em;border-bottom:1px solid var(--border);">Profile</a>
+                    <a href="#" onclick="dsLogout(); return false;" class="nav-logout" style="display:block;padding:0.5em 1em;text-decoration:none;font-size:0.9em;">Log out</a>
+                </div>
+            </div>
+            <a href="#" id="nav-login-link" onclick="window.location.href='https://auth.directsponsor.org/jwt-login.php?redirect_uri='+encodeURIComponent(window.location.href.replace(/^http:/, 'https:')); return false;">Login</a>
+        </nav>
+    </div>
+</header>
+<style>
+.nav-user-menu { display:inline-block; vertical-align:middle; }
+.nav-user-menu > a { white-space:nowrap; }
+.nav-user-menu:hover #nav-user-dropdown, #nav-user-dropdown.open { display:block !important; }
+</style>
+<script>
+(function() {
+    var jwt = sessionStorage.getItem('jwt') || localStorage.getItem('jwt');
+    if (jwt) {
+        try {
+            var payload = JSON.parse(atob(jwt.split('.')[1]));
+            var uname = payload.username || payload.sub || '';
+            if (uname) {
+                document.getElementById('nav-username-label').textContent = uname;
+                document.getElementById('nav-profile-link').href = 'profile.html';
+            }
+        } catch(e) {}
+        document.getElementById('nav-user-menu').style.display = '';
+        document.getElementById('nav-login-link').style.display = 'none';
+    }
+})();
+function toggleUserMenu(e) {
+    e.preventDefault();
+    var dd = document.getElementById('nav-user-dropdown');
+    dd.style.display = dd.style.display === 'none' ? 'block' : 'none';
+}
+document.addEventListener('click', function(e) {
+    var menu = document.getElementById('nav-user-menu');
+    if (menu && !menu.contains(e.target)) {
+        document.getElementById('nav-user-dropdown').style.display = 'none';
+    }
+});
+function dsToggleTheme() {
+    var html = document.documentElement;
+    var isDark = html.getAttribute('data-theme') === 'dark';
+    if (isDark) {
+        html.removeAttribute('data-theme');
+        localStorage.setItem('ds-theme', 'light');
+        document.getElementById('theme-toggle').textContent = '🌙';
+    } else {
+        html.setAttribute('data-theme', 'dark');
+        localStorage.setItem('ds-theme', 'dark');
+        document.getElementById('theme-toggle').textContent = '☀️';
+    }
+}
+(function() {
+    if (localStorage.getItem('ds-theme') === 'dark') {
+        var btn = document.getElementById('theme-toggle');
+        if (btn) btn.textContent = '☀️';
+    }
+})();
+function dsLogout() {
+    sessionStorage.removeItem('jwt');
+    localStorage.removeItem('jwt');
+    localStorage.removeItem('user_roles');
+    localStorage.removeItem('directsponsor_session');
+    localStorage.removeItem('username');
+    localStorage.removeItem('user_id');
+    localStorage.removeItem('combined_user_id');
+    window.location.href = 'index.html';
+}
+</script>
+
+<!-- 2-Column Layout: main content + right sidebar -->
+<div class="layout-container">
+
+    <main class="main-content">
+
+<!-- UNIQUE PAGE CONTENT GOES HERE -->
+<!-- include end social-layout-start.incl -->
+
+<!-- UNIQUE PAGE CONTENT GOES HERE -->
+<link rel="stylesheet" href="chat/chat-widget.css">
+<div class="project-card">
+    <h1>💬 Community Chat</h1>
+    <p>Talk with the community, tip coins with <code>/tip username amount</code>, and take part in the hourly rain at :30.</p>
+</div>
+<script>
+(function() {
+    var jwt = sessionStorage.getItem('jwt') || localStorage.getItem('jwt');
+    if (!jwt) return;
+    try {
+        var parts = jwt.split('.');
+        var payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+        var username = payload.username || null;
+        var userId = payload.user_id || payload.sub || null;
+        if (username && userId) {
+            var combinedId = userId + '-' + username;
+            window.unifiedBalance = {
+                isLoggedIn: true,
+                userId: combinedId,
+                getCombinedUserIdFromToken: function() { return combinedId; },
+                getValidUsername: function() { return username; }
+            };
+        }
+    } catch (e) {
+        console.warn('Chat: could not decode JWT', e);
+    }
+})();
+</script>
+<div id="chat-widget-container" class="ds-chat-embed"></div>
+<script defer src="chat/chat.js?v=3.2-ds"></script>
+
+<!-- include start social-layout-end.incl -->
+<!-- END UNIQUE PAGE CONTENT -->
+
+    </main>
+
+</div>
+<!-- End layout container -->
+
+<!-- Floating Chat Button + Panel -->
+<div id="chat-float-panel" class="chat-float-panel" aria-hidden="true">
+    <div class="chat-float-panel-inner">
+        <div class="chat-float-panel-header">
+            <span>💬 Community Chat</span>
+            <span class="chat-float-source"><a href="chat.html" target="_blank" rel="noopener">Open full chat ↗</a></span>
+        </div>
+        <div class="chat-float-frame-wrap">
+            <iframe id="chat-float-frame" src="" width="100%" height="100%" frameborder="0" allowtransparency="true"></iframe>
+        </div>
+        <div id="chat-float-login" class="chat-float-login" style="display:none;">
+            <a href="#" onclick="window.location.href='https://auth.directsponsor.org/jwt-login.php?redirect_uri='+encodeURIComponent(window.location.href.replace(/^http:/,'https:')); return false;">Log in to join the chat</a>
+        </div>
+    </div>
+</div>
+<button id="chat-float-btn" class="chat-float-btn" onclick="dsToggleChat()" aria-label="Open chat">💬</button>
+<script>
+(function() {
+    var open = false;
+    var iframeLoaded = false;
+
+    function applyState() {
+        var panel = document.getElementById('chat-float-panel');
+        var btn   = document.getElementById('chat-float-btn');
+        panel.classList.toggle('open', open);
+        panel.setAttribute('aria-hidden', open ? 'false' : 'true');
+        btn.textContent = open ? '✕' : '💬';
+        btn.setAttribute('aria-label', open ? 'Close chat' : 'Open chat');
+    }
+
+    function loadIframe() {
+        if (iframeLoaded) return;
+        var jwt = sessionStorage.getItem('jwt') || localStorage.getItem('jwt');
+        var frame = document.getElementById('chat-float-frame');
+        var login = document.getElementById('chat-float-login');
+        if (jwt) {
+            frame.src = '/chat-widget-frame.php?jwt=' + encodeURIComponent(jwt);
+        } else {
+            frame.src = '/chat-widget-frame.php';
+        }
+        iframeLoaded = true;
+    }
+
+    window.dsToggleChat = function() {
+        open = !open;
+        if (open) loadIframe();
+        applyState();
+    };
+
+    applyState();
+})();
+</script>
+
+<!-- Sticky Header Script (Inline for performance) -->
+<script>
+(function() {
+    const header = document.querySelector('.site-header');
+    let lastScrollY = window.scrollY;
+    let isCondensed = false;
+    
+    function handleScroll() {
+        const currentScrollY = window.scrollY;
+        
+        // Condense when scrolled down more than 50px
+        if (currentScrollY > 50 && !isCondensed) {
+            header.classList.add('condensed');
+            isCondensed = true;
+        } 
+        // Expand when near top
+        else if (currentScrollY <= 30 && isCondensed) {
+            header.classList.remove('condensed');
+            isCondensed = false;
+        }
+        
+        lastScrollY = currentScrollY;
+    }
+    
+    // Throttled scroll listener for performance
+    let ticking = false;
+    window.addEventListener('scroll', function() {
+        if (!ticking) {
+            requestAnimationFrame(function() {
+                handleScroll();
+                ticking = false;
+            });
+            ticking = true;
+        }
+    });
+})();
+
+// Show Profile nav link if logged in
+(function() {
+    var jwt = sessionStorage.getItem('jwt') || localStorage.getItem('jwt');
+    if (jwt) {
+        var el = document.getElementById('nav-profile-link');
+        if (el) el.style.display = '';
+    }
+})();
+</script>
+<!-- include end social-layout-end.incl -->
+
+<!-- include start footer.incl -->
+    <!-- NOTE: This file is intentionally read-only (chmod 444).
+         To edit: chmod u+w footer.incl  →  make changes  →  chmod u-w footer.incl
+         Then run: bash build.sh site && bash deploy.sh --auto -->
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>💎 DirectSponsor</h3>
+                    <p>Revolutionary peer-to-peer charity eliminating middlemen and connecting sponsors directly with verified recipients.</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link">Twitter</a>
+                        <a href="#" class="social-link">Nostr</a>
+                        <a href="#" class="social-link">GitHub</a>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>🔗 Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="fundraisers.html">Fundraisers</a></li>
+                        <li><a href="about.html">About</a></li>
+                        <li><a href="about.html#how-it-works">How It Works</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>🚀 DS-CMS</h3>
+                    <p>Zero dependencies, maximum simplicity. Perfect for shared hosting.</p>
+                    <ul class="footer-links">
+                        <li><a href="https://github.com/DirectSponsor/directsponsor.net" target="_blank">GitHub</a></li>
+                        <li><a href="https://github.com/DirectSponsor/directsponsor.net/blob/main/README.md" target="_blank">Documentation</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2025 DS-CMS Demo Site. Built with HTML-first principles.</p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
+<!-- include end footer.incl -->

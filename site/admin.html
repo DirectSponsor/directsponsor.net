@@ -379,7 +379,7 @@ function escAttr(s) { return escHtml(s); }
     <div class="chat-float-panel-inner">
         <div class="chat-float-panel-header">
             <span>💬 Community Chat</span>
-            <span class="chat-float-source">via <a href="https://roflfaucet.com/chat.html" target="_blank" rel="noopener">roflfaucet.com ↗</a></span>
+            <span class="chat-float-source"><a href="chat.html" target="_blank" rel="noopener">Open full chat ↗</a></span>
         </div>
         <div class="chat-float-frame-wrap">
             <iframe id="chat-float-frame" src="" width="100%" height="100%" frameborder="0" allowtransparency="true"></iframe>
@@ -410,9 +410,9 @@ function escAttr(s) { return escHtml(s); }
         var frame = document.getElementById('chat-float-frame');
         var login = document.getElementById('chat-float-login');
         if (jwt) {
-            frame.src = 'https://roflfaucet.com/chat-widget-frame.php?jwt=' + encodeURIComponent(jwt);
+            frame.src = '/chat-widget-frame.php?jwt=' + encodeURIComponent(jwt);
         } else {
-            frame.src = 'https://roflfaucet.com/chat-widget-frame.php';
+            frame.src = '/chat-widget-frame.php';
         }
         iframeLoaded = true;
     }
