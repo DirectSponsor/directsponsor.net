@@ -314,7 +314,7 @@ non-responsive actives are replaced because the structure requires it, not as a 
 Status (18 Dec 2026): the chat code has been copied from roflfaucet into this repo and deployed,
 but the floating chat widget is **temporarily disabled** on every page while roflfaucet.com moves.
 No chat data is in DS `userdata/` yet. Moving plan, backups, and remaining steps:
-`../faucetlpay-faucet/CHAT-MOVE-PLAN.md`.
+`CHAT-MOVE-PLAN.md`.
 
 - Panel HTML + JS: `site/cms/includes/social-layout-end.incl` (read-only, see Rules). The whole
   widget block is wrapped in one HTML comment starting `TEMPORARILY DISABLED 2026-12-18`; remove
