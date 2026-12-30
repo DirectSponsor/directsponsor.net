@@ -1,5 +1,25 @@
 # DirectSponsor — Progress Notes
-_Last updated: 2026-12-13_
+_Last updated: 2026-12-30_
+
+## Coinos API keys returning 401 / `user not provided` after outage — open 2026-12-30
+
+Fundraiser invoice creation on `maibelris/005` (the only visible active fundraiser) failed with
+"Failed to create invoice". `userdata/logs/project_payments.log` on RN1 logged four
+`Coinos API HTTP error: 500 - user not provided` errors at `2026-12-30 17:03–17:05`. Last
+successful invoice creation in the log was `2026-12-24 19:08:25` (also `maibelris/005`).
+
+Read-only `GET https://coinos.io/api/me` checks from RN1 showed **all four** stored recipient
+read-only (`-ro`) Bearer JWT keys are returning `HTTP 401 Unauthorized`:
+- `evans` (`002-config.json`, issued 2026-03-30)
+- `kelvin` (`009-config.json`, issued 2026-04-08)
+- `lightninglova` (`001-config.json`, issued 2026-03-29)
+- `maibelris` (`005-config.json` + `257-maibelris.txt`, issued 2026-05-14)
+
+Direct payments inside Coinos still work. Because this started immediately after a Coinos site
+outage, Andy posted to Coinos asking whether existing API keys / JWT signing secrets were
+rotated during recovery (requiring new keys) or whether this is a temporary API auth issue, and
+whether new `-ro` keys still work the same way with `POST /api/invoice` (`webhook` + `secret`).
+Holding off on rotating recipient keys until Coinos replies.
 
 ## Reconciliation false positive from a one-second timestamp gap — fixed 2026-12-13
 

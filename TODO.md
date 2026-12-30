@@ -1,4 +1,15 @@
 
+## Coinos API outage / keys (2026-12-30)
+
+- [ ] Follow up on Coinos reply regarding all stored `-ro` API keys (`evans`, `kelvin`,
+  `lightninglova`, `maibelris`) returning `HTTP 401 Unauthorized` on `GET /api/me` and
+  `HTTP 500 - user not provided` on `POST /api/invoice` after the Coinos outage (last worked
+  2026-12-24). Wait to see if Coinos restores existing keys; if not, collect fresh keys from
+  recipients and update both `projects/<user>/<id>-config.json` and `profiles/<id>-<user>.txt`
+  on RN1 (and verify any auth/payload changes if Coinos changed `/api/invoice`).
+- [ ] Decide whether to manually record Andy's 2026-12-30 direct Coinos payment to
+  `maibelris/005` in `005.html` (it bypassed `webhook.php`).
+
 ## Promotion agent handoff
 
 - [ ] Configure the downstream agent with the token from local `pass` entry
@@ -134,4 +145,4 @@ lightningminer
 + 18%
 32133
 
-*Last updated: 2026-12-09*
+*Last updated: 2026-12-30*
