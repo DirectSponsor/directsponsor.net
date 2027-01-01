@@ -275,18 +275,18 @@ function dsLogout() {
         </div>
     </div>
 
-    <div class="project-card profile-section" id="recipient-section" style="display:none;">
-        <h2>⚡ Recipient Payment Settings</h2>
-        <p class="hint-text">These settings are used when donors send Lightning payments to your projects.</p>
+    <div class="project-card profile-section" id="coinos-section">
+        <h2>⚡ Coinos Settings</h2>
+        <p class="hint-text">These settings connect your Coinos wallet. Used for payments you send or receive.</p>
         <div class="form-row">
             <label for="coinos-username">Coinos Username</label>
             <input type="text" id="coinos-username" placeholder="your-coinos-username">
-            <p class="field-hint">Your username on <a href="https://coinos.io" target="_blank" rel="noopener">coinos.io</a>. Used to receive Lightning donations into your wallet.</p>
+            <p class="field-hint">Your username on <a href="https://coinos.io" target="_blank" rel="noopener">coinos.io</a>.</p>
         </div>
         <div class="form-row">
             <label for="coinos-api-key">Coinos API Key</label>
             <input type="password" id="coinos-api-key" placeholder="Paste your Coinos API token here">
-            <p class="field-hint">From coinos.io → Settings → API. Used to receive donations into your projects. Keep this private.</p>
+            <p class="field-hint">From coinos.io → Settings → API. Keep this private.</p>
         </div>
     </div>
 
@@ -584,13 +584,10 @@ function populateForm(p) {
     document.getElementById('website').value       = p.website || '';
     document.getElementById('donations-public').checked = !!p.donations_public;
 
-    // Recipient-only section
-    if (roles.indexOf('recipient') !== -1) {
-        document.getElementById('recipient-section').style.display = 'block';
-        document.getElementById('coinos-username').value    = p.coinos_username || '';
-        document.getElementById('coinos-api-key').value      = p.coinos_api_key || '';
-        document.getElementById('lightning-address').value  = p.lightning_address || '';
-    }
+    // Coinos settings are available to every user
+    document.getElementById('coinos-username').value   = p.coinos_username || '';
+    document.getElementById('coinos-api-key').value    = p.coinos_api_key || '';
+    document.getElementById('lightning-address').value = p.lightning_address || '';
 
     // Picture
     var pic = p.picture || '';
