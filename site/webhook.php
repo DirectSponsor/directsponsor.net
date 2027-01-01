@@ -770,6 +770,68 @@ function processSiteIncomeDonation($matchedDonation, $foundIndex, $webhookData) 
     }
 }
 
+/**
+ * Fetch recent payments from a recipient's Coinos wallet (read-only API key).
+ */
+function wh_coinosGetPayments($apiKey) {
+    $ch = curl_init('https://coinos.io/api/payments');
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT        => 10,
+        CURLOPT_HTTPHEADER     => ['Authorization: Bearer ' . $apiKey, 'Accept: application/json'],
+        CURLOPT_IPRESOLVE      => CURL_IPRESOLVE_V4,
+    ]);
+    $resp = curl_exec($ch);
+    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    if (!$resp || $code !== 200) return null;
+    $data = json_decode($resp, true);
+    return is_array($data['payments'] ?? null) ? $data['payments'] : null;
+}
+
+/**
+ * Fallback for Coinos internal payments whose webhook arrives without our secret
+ * (and with a Coinos-generated mirror invoice hash). Verify the exact payment
+ * against the recipient's Coinos wallet before applying it.
+ */
+function tryVerifySponsorshipWithoutSecret($webhookData) {
+    $hash   = isset($webhookData['hash']) && is_string($webhookData['hash']) ? $webhookData['hash'] : '';
+    $amount = isset($webhookData['amount']) ? (int)$webhookData['amount'] : 0;
+    if ($hash === '' || $amount <= 0) return false;
+
+    $spPending = loadJsonData(SPONSORSHIP_PAY_DIR . '/pending.json');
+    foreach ($spPending as $index => $payment) {
+        if ((int)($payment['amount_sats'] ?? 0) !== $amount) continue;
+        $createdAt = strtotime(($payment['created_at'] ?? '') . ' UTC');
+        if (!$createdAt || time() - $createdAt > 86400) continue;
+
+        $recipient     = $payment['recipient'] ?? '';
+        $dueMonth      = $payment['month'] ?? '';
+        $recipientSlug = preg_replace('/[^a-z0-9_\-]/', '', strtolower($recipient));
+        $files         = glob(DS_DATA_DIR . '/profiles/*-' . $recipientSlug . '.txt') ?: [];
+        if (!$files) continue;
+        $rp     = json_decode(file_get_contents($files[0]), true);
+        $apiKey = $rp['coinos_api_key'] ?? '';
+        if (!$apiKey) continue;
+
+        $payments = wh_coinosGetPayments($apiKey);
+        if ($payments === null) continue;
+        foreach ($payments as $cp) {
+            if (empty($cp['confirmed'])) continue;
+            if ((int)($cp['amount'] ?? 0) !== $amount) continue;
+            if (($cp['hash'] ?? '') !== $hash) continue;
+            $memo = (string)($cp['memo'] ?? '');
+            if ($dueMonth !== '' && strpos($memo, 'Sponsorship ' . $dueMonth) !== 0) continue;
+            $cpCreated = (int)($cp['created'] ?? 0);
+            if ($cpCreated > 0 && ($cpCreated / 1000) < $createdAt - 300) continue;
+
+            logWebhook("Verified sponsorship payment with Coinos without webhook secret: {$amount} sats from " . ($payment['sponsor_username'] ?? 'unknown') . " to {$recipient}", 'WARNING');
+            return processSponsorshipPayment($payment, $index, $webhookData);
+        }
+    }
+    return false;
+}
+
 // Main webhook processing
 try {
     // Get raw POST data
@@ -785,9 +847,16 @@ try {
         exit;
     }
 
-    // Verify secret — Coinos sends it in the body, not as an HTTP header
-    if (!isset($webhookData['secret']) || !hash_equals(WEBHOOK_SECRET, $webhookData['secret'])) {
+    // Verify secret — Coinos sends it in the body, not as an HTTP header.
+    // Some internal Coinos payments omit it; verify those against Coinos directly.
+    $secretOk = isset($webhookData['secret']) && is_string($webhookData['secret']) && hash_equals(WEBHOOK_SECRET, $webhookData['secret']);
+    if (!$secretOk) {
         logWebhook("Missing or invalid webhook secret", 'ERROR');
+        if (tryVerifySponsorshipWithoutSecret($webhookData)) {
+            logWebhook("Webhook processed successfully");
+            echo json_encode(['success' => true, 'message' => 'Payment confirmed']);
+            exit;
+        }
         http_response_code(401);
         echo json_encode(['error' => 'Unauthorized']);
         exit;
