@@ -56,12 +56,27 @@ $title = esc($displayName) . "'s Sponsorship Group – DirectSponsor";
     <script>
     (function() {
         var params = new URLSearchParams(window.location.search);
-        var jwt = params.get('jwt');
+        var hashParams = new URLSearchParams(window.location.hash.slice(1));
+        var jwt = hashParams.get('jwt') || params.get('jwt');
         if (jwt) {
             sessionStorage.setItem('jwt', jwt);
+            hashParams.delete('jwt');
             params.delete('jwt');
-            var newUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
+            var newUrl = window.location.pathname
+                + (params.toString() ? '?' + params.toString() : '')
+                + (hashParams.toString() ? '#' + hashParams.toString() : '');
             window.history.replaceState({}, '', newUrl);
+        }
+        // Purge any stored JWT that has expired so the page shows login required
+        var stored = sessionStorage.getItem('jwt') || localStorage.getItem('jwt');
+        if (stored) {
+            try {
+                var exp = JSON.parse(atob(stored.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).exp;
+                if (exp && exp < Math.floor(Date.now() / 1000)) {
+                    sessionStorage.removeItem('jwt');
+                    localStorage.removeItem('jwt');
+                }
+            } catch(e) {}
         }
     })();
     </script>
