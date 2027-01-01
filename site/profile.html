@@ -275,7 +275,7 @@ function dsLogout() {
         </div>
     </div>
 
-    <div class="project-card profile-section" id="coinos-section">
+    <div class="project-card profile-section" id="coinos-section" style="display:none;">
         <h2>⚡ Coinos Settings</h2>
         <p class="hint-text">These settings connect your Coinos wallet. Used for payments you send or receive.</p>
         <div class="form-row">
@@ -584,7 +584,10 @@ function populateForm(p) {
     document.getElementById('website').value       = p.website || '';
     document.getElementById('donations-public').checked = !!p.donations_public;
 
-    // Coinos settings are available to every user
+    // Coinos settings are available to recipients and admins
+    if (roles.indexOf('recipient') !== -1 || roles.indexOf('admin') !== -1) {
+        document.getElementById('coinos-section').style.display = 'block';
+    }
     document.getElementById('coinos-username').value   = p.coinos_username || '';
     document.getElementById('coinos-api-key').value    = p.coinos_api_key || '';
     document.getElementById('lightning-address').value = p.lightning_address || '';
