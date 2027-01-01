@@ -1,4 +1,13 @@
 
+## news.directsponsor.net (outline only, added 2027-01-01)
+
+- [ ] Decide whether to build the `news.directsponsor.net` news aggregation idea. The outline is
+  `news.directsponsor.net-concept-outline.md` in this repo; read it before starting. If it goes
+  ahead, make a separate project folder under `~/work/projects/` and move the outline there. It
+  needs its own DNS record, Apache vhost and certificate (the same setup `chat.directsponsor.net`
+  would have needed — see `CHAT-MOVE-PLAN.md`), plus a static generator and a Hermes agent on the
+  Orange Pi.
+
 ## Coinos API outage / keys (2026-12-30)
 
 - [ ] Follow up on Coinos reply regarding all stored `-ro` API keys (`evans`, `kelvin`,

@@ -506,6 +506,11 @@ Ordered by damage. Each of these has cost a debugging session.
 - **Grant & Annegret** — on hold: Bitcoin isn't viable in Namibia. Page archived to
   `archive/grant-annegret-project.html`; may return with a third-party runner handling bank
   transfers.
+- **news.directsponsor.net** — a planned news aggregation subdomain about Big Charity waste and
+  scandals, run by a Hermes agent on the Orange Pi as a static site with its own look. Outline
+  only: `news.directsponsor.net-concept-outline.md` (copied from the desktop, 2027-01-01). It is
+  not built and has no code, DNS or vhost yet. It will probably become its own folder under
+  `~/work/projects/` when work starts; until then the outline lives here.
 
 ### Deleting a user
 
@@ -559,7 +564,7 @@ Superseded 2026-11-29. Nothing was dropped without saying where it went.
   `current-fiat` or `satsToFiat` code. What runs is the two-branch check in **Data → Goals are
   fiat, sats are the rail**.
 
-*Last updated: 2026-12-09*
+*Last updated: 2027-01-01*
 
 ## Open
 
