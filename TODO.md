@@ -1,4 +1,12 @@
 
+## Login return from sponsorship email link (found 2027-01-01)
+
+- [ ] Fix the case where a user opens the regular sponsorship payment link from an email, is
+  told to log in, and after returning from login the page still shows them logged out. Force
+  refresh does not fix it. The user has to click Login again and then the flow works. Check how
+  the return URL and stored JWT are handled on `site/sponsorships.html` and the shared login/menu
+  code after returning from the auth site. (Reported by Andy 2027-01-01)
+
 ## news.directsponsor.net (outline only, added 2027-01-01)
 
 - [ ] Decide whether to build the `news.directsponsor.net` news aggregation idea. The outline is
