@@ -8,6 +8,8 @@
   `sponsorships`, `how-to-donate`, `evans-project`, `group.php`) now also write the JWT to
   `localStorage`. The pages already read it from there, and logout and the expiry check already
   clear both stores, so a new tab stays logged in until the token expires or the user logs out.
+  The login code for the HTML pages lives in `site/cms/includes/doctype-head.incl` (gitignored,
+  built into the pages by `build.sh`); editing the built pages alone is lost on the next build.
 
 ## Image optimisation (added 2027-01-02)
 
