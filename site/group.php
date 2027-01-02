@@ -64,6 +64,7 @@ $title = esc($groupTitle) . ' – DirectSponsor';
         var jwt = hashParams.get('jwt') || params.get('jwt');
         if (jwt) {
             sessionStorage.setItem('jwt', jwt);
+            localStorage.setItem('jwt', jwt);
             hashParams.delete('jwt');
             params.delete('jwt');
             var newUrl = window.location.pathname

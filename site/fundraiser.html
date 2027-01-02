@@ -41,6 +41,7 @@
         var jwt = hashParams.get('jwt');
         if (jwt) {
             sessionStorage.setItem('jwt', jwt);
+            localStorage.setItem('jwt', jwt);
             // Strip the #jwt= fragment from the URL bar so it doesn't stay in history
             window.history.replaceState({}, '', window.location.pathname + window.location.search);
         }

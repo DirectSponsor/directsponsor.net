@@ -1,4 +1,14 @@
 
+## Login across tabs (fixed 2027-01-02)
+
+- [x] Keep the login in new tabs. Before, the page login code saved the JWT only in
+  `sessionStorage`, which is separate for each tab, so a new tab showed the user as logged out
+  (found 2027-01-02 when a save failed in a new tab). All 14 pages (`index`, `about`, `contact`,
+  `profile`, `fundraiser`, `fundraisers`, `edit-fundraiser`, `admin`, `posts`, `chat`,
+  `sponsorships`, `how-to-donate`, `evans-project`, `group.php`) now also write the JWT to
+  `localStorage`. The pages already read it from there, and logout and the expiry check already
+  clear both stores, so a new tab stays logged in until the token expires or the user logs out.
+
 ## Image optimisation (added 2027-01-02)
 
 - [ ] Review where DirectSponsor re-encodes or resizes images, and stop doing it where the
