@@ -1,4 +1,15 @@
 
+## Image optimisation (added 2027-01-02)
+
+- [ ] Review where DirectSponsor re-encodes or resizes images, and stop doing it where the
+  image is already optimised. `site/api/upload-project-image.php` now leaves project images
+  under 80 KB as uploaded (2027-01-02); images of 80 KB or more still convert to WebP at
+  1200 px wide, and GIFs are never touched. Check the other paths too: `optimize-images.sh`
+  (resizes over 1920 px and recompresses JPEGs over 500 KB), the profile and post image
+  uploads, and any other place that runs images through GD or ImageMagick. Decide per path
+  whether hand-optimised files should be kept as-is (for example by a size limit or an
+  opt-out), and record the rule.
+
 ## Login return from sponsorship email link (found 2027-01-01)
 
 - [x] Fix the case where a user opens the regular sponsorship payment link from an email, is
@@ -163,4 +174,4 @@ lightningminer
 + 18%
 32133
 
-*Last updated: 2026-12-30*
+*Last updated: 2027-01-02*
