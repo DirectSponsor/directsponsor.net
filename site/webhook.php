@@ -602,6 +602,7 @@ function processProjectDonation($donation, $foundIndex, $webhookData) {
         'donor_username' => !empty($donation['donor_verified']) ? ($donation['donor_username'] ?? null) : null,
         'donor_user_id' => !empty($donation['donor_verified']) ? ($donation['donor_user_id'] ?? null) : null,
         'donor_name' => $donation['donor_name'],
+        'donor_message' => $donation['donor_message'] ?? '',
         'recipient_username' => $projectInfo['username'] ?? null,
         'amount_sats' => $amountSats,
         'payment_hash' => $donation['payment_hash']
