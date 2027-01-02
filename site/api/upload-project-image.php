@@ -83,8 +83,9 @@ if (!file_exists($uploadDir)) {
     }
 }
 
-// Convert to WebP (except GIF) using GD — 65% quality, max 1200px wide
-$convertToWebp = ($mimeType !== 'image/gif') && function_exists('imagewebp');
+// Convert to WebP (except GIF) using GD — 65% quality, max 1200px wide.
+// Small images (under 80 KB) are already optimised by hand: keep them as uploaded.
+$convertToWebp = ($mimeType !== 'image/gif') && function_exists('imagewebp') && $uploadedFile['size'] >= 80 * 1024;
 
 if ($convertToWebp) {
     $src = null;
