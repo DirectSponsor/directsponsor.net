@@ -22,6 +22,9 @@ if ($profileGlob) {
     if (!empty($pd['display_name'])) $displayName = $pd['display_name'];
 }
 if ($group && !empty($group['group_name'])) $displayName = $group['group_name'];
+$groupTitle = ($group && !empty($group['group_name']))
+    ? $displayName . ' Sponsorship Group'
+    : $displayName . "'s Sponsorship Group";
 
 function esc($s) { return htmlspecialchars($s ?? '', ENT_QUOTES, 'UTF-8'); }
 
@@ -43,7 +46,7 @@ $slotsFilled = 0;
 foreach ($members as $m) $slotsFilled += (int)($m['slots'] ?? 0);
 $pct = $slotsTotal > 0 ? min(100, round($slotsFilled / $slotsTotal * 100)) : 0;
 
-$title = esc($displayName) . "'s Sponsorship Group – DirectSponsor";
+$title = esc($groupTitle) . ' – DirectSponsor';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -148,7 +151,7 @@ $title = esc($displayName) . "'s Sponsorship Group – DirectSponsor";
 
 <!-- Group header card -->
 <div class="grp-card">
-    <h1 style="margin:0 0 0.2em;"><?= esc($displayName) ?>'s Sponsorship Group</h1>
+    <h1 style="margin:0 0 0.2em;"><?= esc($groupTitle) ?></h1>
     <?php if (!empty($group['description'])): ?>
     <p style="margin:0 0 0.75em;color:var(--text-muted);"><?= esc($group['description']) ?></p>
     <?php endif; ?>
