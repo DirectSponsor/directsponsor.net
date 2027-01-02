@@ -14,13 +14,14 @@ if (!$recipient) {
 $groupFile = GROUPS_DIR . '/' . $recipient . '.json';
 $group     = file_exists($groupFile) ? json_decode(file_get_contents($groupFile), true) : null;
 
-// Display name: profile display_name if set, else capitalize username
+// Display name: group_name if set, else profile display_name if set, else capitalize username
 $displayName = ucfirst($recipient);
 $profileGlob = glob(USERDATA_DIR . '/profiles/*-' . $recipient . '.txt');
 if ($profileGlob) {
     $pd = json_decode(file_get_contents($profileGlob[0]), true);
     if (!empty($pd['display_name'])) $displayName = $pd['display_name'];
 }
+if ($group && !empty($group['group_name'])) $displayName = $group['group_name'];
 
 function esc($s) { return htmlspecialchars($s ?? '', ENT_QUOTES, 'UTF-8'); }
 
